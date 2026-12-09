@@ -23,6 +23,7 @@
     .brand { font-size: 1.35rem; font-weight: 800; letter-spacing: 0.5px; color: var(--accent); }
     .badge-role { font-size: 0.72rem; padding: 4px 10px; border-radius: 999px; background: var(--card-2); color: var(--muted); border: 1px solid var(--border); }
     .badge-active { background: rgba(0, 208, 132, 0.15); color: var(--accent); border-color: var(--accent); font-weight: 700; }
+
     .hero-banner {
       margin-top: 14px;
       background: linear-gradient(135deg, #102a24 0%, #131823 100%);
@@ -30,8 +31,15 @@
       border-radius: 14px;
       padding: 14px 16px;
     }
-    .hero-banner p { font-size: 0.95rem; font-weight: 700; color: #eafff7; line-height: 1.35; }
-    .hero-banner span { display: block; font-size: 0.78rem; color: var(--accent); margin-top: 4px; }
+    .welcome-trader {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.3px;
+      margin-bottom: 5px;
+    }
+    .hero-banner p { font-size: 0.96rem; font-weight: 700; color: #eafff7; line-height: 1.35; transition: opacity 0.25s ease; }
+    .hero-banner span { display: block; font-size: 0.76rem; color: var(--muted); margin-top: 6px; }
 
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-top: 14px; }
     .card h3 { font-size: 0.95rem; margin-bottom: 10px; color: var(--text); }
@@ -142,12 +150,14 @@
     </header>
 
     <div class="hero-banner">
-      <p>Gana el 15% diario copiando automáticamente a traders profesionales</p>
-      <span>Acumulación cada 10 min (15%/24h) · Retiros desde 20 USDT cada 24h</span>
+      <div class="welcome-trader" id="welcomeTraderBanner">Bienvenido Trader</div>
+      <p id="rotatingAdText">La consistencia vence a la improvisación: cada paso bien ejecutado suma en el largo plazo.</p>
+      <span>Acumulación cada 10 min (15%/24h) · Depósito mín. 50 USDT · Retiros desde 20 USDT cada 24h</span>
     </div>
 
     <div id="authSection" class="card">
       <h3 id="authTitle">Iniciar Sesión</h3>
+      <input type="text" id="authNameInput" placeholder="Tu nombre de trader (opcional)" style="display:none;" />
       <input type="email" id="authEmail" placeholder="Correo electrónico" />
       <input type="password" id="authPass" placeholder="Contraseña" />
       <input type="text" id="authRefInput" placeholder="Código de referido (opcional)" style="display:none;" />
@@ -199,26 +209,26 @@
 
       <div id="tabChart" class="section active card">
         <div class="row-between" style="margin-bottom:8px;">
-          <h3>Gráfica en Vivo (Movimiento Continuo)</h3>
-          <span id="adminPercentBadge" class="badge-role badge-active">% Admin: +15.00%</span>
+          <h3>Gráfica en Vivo (Bolsa de Valores)</h3>
+          <span id="marketTrendBadge" class="badge-role badge-active">Mercado: +15.00%</span>
         </div>
         <div class="live-canvas-wrap">
           <canvas id="forexLiveCanvas" width="520" height="220"></canvas>
         </div>
         <p class="muted" style="margin-top:10px;">
-          Oscila continuamente de forma automática y se ajusta según el porcentaje configurado en el panel de administración.
+          Esta gráfica se basa en la bolsa de valores del mercado, moviéndose de forma continua en tiempo real con subidas y bajadas naturales.
         </p>
       </div>
 
       <div id="tabDeposit" class="section card">
         <h3>Depositar USDT (Red TRC20 / BEP20)</h3>
-        <p class="muted">Envía USDT a la wallet oficial y reporta tu depósito para verificación:</p>
+        <p class="muted">Depósito mínimo: <strong>50 USDT</strong>. Envía a la wallet oficial y reporta tu depósito:</p>
         <div class="wallet-box" id="depositWalletDisplay">Cargando wallet oficial...</div>
         <button class="btn-secondary" style="margin-bottom:12px;" onclick="copyText('depositWalletDisplay')">Copiar Wallet de Depósito</button>
 
-        <input type="number" id="depositAmount" placeholder="Monto enviado en USDT (ej. 100)" min="1" step="any" />
+        <input type="number" id="depositAmount" placeholder="Monto enviado en USDT (mín. 50)" min="50" step="any" />
         <input type="text" id="depositTxHash" placeholder="Hash / ID de transacción o últimos dígitos" />
-        <button class="btn-primary" onclick="submitDeposit()">Notificar Depósito</button>
+        <button class="btn-primary" onclick="submitDeposit()">Notificar Depósito (Mín. 50 USDT)</button>
       </div>
 
       <div id="tabWithdraw" class="section card">
@@ -280,7 +290,18 @@
 
     const TEN_MINUTES_MS = 10 * 60 * 1000;
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+    const MIN_DEPOSIT_USDT = 50;
     const MIN_WITHDRAW_USDT = 20;
+
+    const TRADING_ADS = [
+      "La consistencia vence a la improvisación: cada paso bien ejecutado suma en el largo plazo.",
+      "Operar con método y calma convierte la volatilidad en una oportunidad estructurada.",
+      "El verdadero crecimiento en el trading nace de la paciencia, el control y la repetición disciplinada.",
+      "Menos emociones, más estructura: opera con reglas claras y métricas visibles.",
+      "Pequeños avances constantes construyen resultados sólidos día tras día.",
+      "El capital crece cuando se protege primero y se proyecta con inteligencia."
+    ];
+    let adIndex = 0;
 
     let isRegisterMode = false;
     let currentUserData = null;
@@ -293,6 +314,39 @@
     let unsubDeposits = null;
     let unsubWithdrawals = null;
     let syncInFlight = false;
+
+    function rotateTradingAd() {
+      const el = document.getElementById("rotatingAdText");
+      if (!el) return;
+      el.style.opacity = "0";
+      setTimeout(() => {
+        adIndex = (adIndex + 1) % TRADING_ADS.length;
+        el.textContent = TRADING_ADS[adIndex];
+        el.style.opacity = "1";
+      }, 220);
+    }
+
+    setInterval(rotateTradingAd, 10000);
+
+    function getTraderDisplayName(user, data) {
+      const fromDoc = (data?.name || data?.traderName || "").trim();
+      if (fromDoc) return fromDoc;
+      const fromAuth = (user?.displayName || "").trim();
+      if (fromAuth) return fromAuth;
+      const emailPart = (user?.email || "").split("@")[0] || "Trader";
+      return emailPart.charAt(0).toUpperCase() + emailPart.slice(1);
+    }
+
+    function updateWelcomeBanner(user, data) {
+      const banner = document.getElementById("welcomeTraderBanner");
+      if (!banner) return;
+      if (!user) {
+        banner.textContent = "Bienvenido Trader";
+        return;
+      }
+      const name = getTraderDisplayName(user, data);
+      banner.textContent = `Bienvenido Trader, ${name}`;
+    }
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -307,12 +361,14 @@
       isRegisterMode = !isRegisterMode;
       document.getElementById("authTitle").textContent = isRegisterMode ? "Crear Cuenta en FOREX META" : "Iniciar Sesión";
       document.getElementById("btnAuthSubmit").textContent = isRegisterMode ? "Registrarme" : "Entrar";
+      document.getElementById("authNameInput").style.display = isRegisterMode ? "block" : "none";
       document.getElementById("authRefInput").style.display = isRegisterMode ? "block" : "none";
       document.getElementById("toggleAuthText").textContent = isRegisterMode ? "¿Ya tienes cuenta?" : "¿No tienes cuenta?";
       e.target.textContent = isRegisterMode ? "Iniciar sesión" : "Crear cuenta";
     }
 
     async function handleAuth() {
+      const traderName = document.getElementById("authNameInput").value.trim();
       const email = document.getElementById("authEmail").value.trim();
       const pass = document.getElementById("authPass").value.trim();
       const refCodeUsed = document.getElementById("authRefInput").value.trim().toUpperCase();
@@ -321,8 +377,14 @@
       try {
         if (isRegisterMode) {
           const cred = await auth.createUserWithEmailAndPassword(email, pass);
+          const fallbackName = email.split("@")[0];
+          const finalName = traderName || (fallbackName.charAt(0).toUpperCase() + fallbackName.slice(1));
+          if (traderName) {
+            await cred.user.updateProfile({ displayName: traderName });
+          }
           const myCode = "FM-" + cred.user.uid.slice(0, 6).toUpperCase();
           await db.collection("users").doc(cred.user.uid).set({
+            name: finalName,
             email: email.toLowerCase(),
             investedBalance: 0,
             dailyBalance: 0,
@@ -368,10 +430,9 @@
       return null;
     }
 
-    // 15% en 24h = 15% dividido entre 144 intervalos de 10 minutos
     function getTenMinuteGain(invested) {
       const dailyPct = Number(chartSettings.dailyTargetPercent ?? 15);
-      const intervalsPerDay = 24 * 6; // 144 intervalos de 10 min en 24h
+      const intervalsPerDay = 24 * 6;
       return Number(invested || 0) * ((dailyPct / 100) / intervalsPerDay);
     }
 
@@ -473,7 +534,6 @@
       }
     }
 
-    // Gráfica viva continua que se mueve sola y reacciona al % del Admin
     (function initLiveMovingChart() {
       const canvas = document.getElementById("forexLiveCanvas");
       if (!canvas) return;
@@ -483,17 +543,11 @@
       let points = [];
       let currentValue = 100;
 
-      function seedPoints(base) {
-        const startVal = base > 0 ? base : 100;
-        points = [];
-        for (let i = 0; i < maxPoints; i++) {
-          const wave = Math.sin(i * 0.45) * Math.max(1, startVal * 0.015);
-          points.push(Number((startVal + wave).toFixed(2)));
-        }
-        currentValue = points[points.length - 1];
+      for (let i = 0; i < maxPoints; i++) {
+        const wave = Math.sin(i * 0.45) * 1.5;
+        points.push(Number((100 + wave).toFixed(2)));
       }
-
-      seedPoints(100);
+      currentValue = points[points.length - 1];
 
       function stepChart() {
         const invested = Number(currentUserData?.investedBalance || 0);
@@ -501,7 +555,6 @@
         const pct = Number(chartSettings.dailyTargetPercent ?? 15);
         const offset = Number(chartSettings.offset || 0);
 
-        // Tendencia según % admin + subida/bajada continua natural
         const trendBias = (pct / 100) * (baseRef * 0.008);
         const swingAmplitude = Math.max(0.6, baseRef * 0.006 + Math.abs(pct) * 0.08);
         const randomStep = (Math.random() - 0.48) * swingAmplitude;
@@ -577,11 +630,11 @@
 
         const pct = Number(chartSettings.dailyTargetPercent ?? 15);
         const sign = pct >= 0 ? "+" : "";
-        document.getElementById("adminPercentBadge").textContent = `% Admin: ${sign}${pct.toFixed(2)}%`;
+        document.getElementById("marketTrendBadge").textContent = `Mercado: ${sign}${pct.toFixed(2)}%`;
 
         ctx.fillStyle = "#e5e7eb";
         ctx.font = "12px sans-serif";
-        ctx.fillText(`Curva en vivo: $${points[points.length - 1].toFixed(2)}`, padX, 15);
+        ctx.fillText(`Bolsa en vivo: $${points[points.length - 1].toFixed(2)}`, padX, 15);
       }
 
       drawChart();
@@ -592,7 +645,9 @@
     async function submitDeposit() {
       const amount = parseFloat(document.getElementById("depositAmount").value);
       const txHash = document.getElementById("depositTxHash").value.trim();
-      if (!amount || amount <= 0) return showToast("Ingresa un monto válido");
+      if (!amount || amount < MIN_DEPOSIT_USDT) {
+        return showToast(`El depósito mínimo es de ${MIN_DEPOSIT_USDT} USDT`);
+      }
 
       await db.collection("deposits").add({
         uid: auth.currentUser.uid,
@@ -755,6 +810,7 @@
         currentUserData = null;
         depositsCache = [];
         withdrawalsCache = [];
+        updateWelcomeBanner(null, null);
         document.getElementById("authSection").style.display = "block";
         document.getElementById("appSection").style.display = "none";
         document.getElementById("btnLogout").style.display = "none";
@@ -762,6 +818,7 @@
         return;
       }
 
+      updateWelcomeBanner(user, null);
       document.getElementById("authSection").style.display = "none";
       document.getElementById("appSection").style.display = "block";
       document.getElementById("btnLogout").style.display = "inline-block";
@@ -770,7 +827,9 @@
       const userRef = db.collection("users").doc(user.uid);
       const docSnap = await userRef.get();
       if (!docSnap.exists) {
+        const fallbackName = (user.email || "Trader").split("@")[0];
         await userRef.set({
+          name: user.displayName || (fallbackName.charAt(0).toUpperCase() + fallbackName.slice(1)),
           email: user.email.toLowerCase(),
           investedBalance: 0,
           dailyBalance: 0,
@@ -784,6 +843,7 @@
 
       unsubUser = userRef.onSnapshot((snap) => {
         currentUserData = snap.data() || {};
+        updateWelcomeBanner(user, currentUserData);
         const inv = Number(currentUserData.investedBalance || 0);
         const daily = Number(currentUserData.dailyBalance || 0);
         const refB = Number(currentUserData.referralBonus || 0);
