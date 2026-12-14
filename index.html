@@ -60,16 +60,39 @@
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
     .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
-    .stat-label { font-size: 0.76rem; color: var(--muted); display: flex; align-items: center; justify-content: space-between; }
+    .stat-label { font-size: 0.76rem; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 4px; }
     .stat-value { font-size: 1.35rem; font-weight: 800; margin-top: 6px; color: var(--text); }
     .stat-value.green { color: var(--accent); }
-    .lock-tag { font-size: 0.68rem; background: #1e2638; padding: 2px 6px; border-radius: 6px; color: var(--muted); }
+    .lock-tag { font-size: 0.68rem; background: #1e2638; padding: 2px 6px; border-radius: 6px; color: var(--muted); white-space: nowrap; }
 
     .tabs { display: flex; gap: 6px; margin-top: 14px; overflow-x: auto; padding-bottom: 4px; }
     .tab-btn { flex: 1; padding: 9px 10px; background: var(--card); color: var(--muted); border: 1px solid var(--border); border-radius: 10px; font-size: 0.78rem; white-space: nowrap; }
     .tab-btn.active { background: var(--accent); color: #062014; border-color: var(--accent); }
     .section { display: none; }
     .section.active { display: block; }
+
+    .plan-list { display: flex; flex-direction: column; gap: 10px; }
+    .plan-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .plan-item.current {
+      border-color: var(--accent);
+      background: rgba(0, 208, 132, 0.08);
+    }
+    .plan-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .plan-name { font-size: 0.9rem; font-weight: 800; color: var(--text); }
+    .plan-roi { font-size: 0.85rem; font-weight: 800; color: var(--accent); }
+    .plan-pill-active {
+      font-size: 0.68rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(0, 208, 132, 0.2);
+      color: var(--accent);
+      font-weight: 700;
+    }
 
     .wallet-box {
       background: #0e131d; border: 1px dashed var(--accent); border-radius: 10px;
@@ -152,7 +175,7 @@
     <div class="hero-banner">
       <div class="welcome-trader" id="welcomeTraderBanner">Bienvenido Trader</div>
       <p id="rotatingAdText">La consistencia vence a la improvisación: cada paso bien ejecutado suma en el largo plazo.</p>
-      <span>Acumulación cada 10 min (15%/24h) · Depósito mín. 50 USDT · Retiros desde 20 USDT cada 24h</span>
+      <span id="planSummaryBanner">Planes: &lt;$150 (10%/30h) · $150–$250 (15%/24h) · $250–$499 (25%/24h) · $500+ (30%/24h)</span>
     </div>
 
     <div id="authSection" class="card">
@@ -176,12 +199,12 @@
             <span class="lock-tag">Bloqueado</span>
           </div>
           <div class="stat-value" id="displayInvested">$0.00</div>
-          <div class="muted" style="margin-top:4px;">Capital activo</div>
+          <div class="muted" id="planTierLabel" style="margin-top:4px;">Plan: 10% cada 30h</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">
             <span>Generado Diario</span>
-            <span class="lock-tag">15%/10m</span>
+            <span class="lock-tag" id="rateBadgeTag">10%/30h</span>
           </div>
           <div class="stat-value green" id="displayDaily">$0.00</div>
           <div class="muted" id="nextTenMinLabel" style="margin-top:4px;">Próximo abono 10m: --:--</div>
@@ -201,6 +224,7 @@
 
       <div class="tabs">
         <button class="tab-btn active" onclick="switchTab('tabChart', this)">Gráfica</button>
+        <button class="tab-btn" onclick="switchTab('tabPlans', this)">Planes</button>
         <button class="tab-btn" onclick="switchTab('tabDeposit', this)">Depositar</button>
         <button class="tab-btn" onclick="switchTab('tabWithdraw', this)">Retirar</button>
         <button class="tab-btn" onclick="switchTab('tabMovements', this)">Movimientos</button>
@@ -210,7 +234,7 @@
       <div id="tabChart" class="section active card">
         <div class="row-between" style="margin-bottom:8px;">
           <h3>Gráfica en Vivo (Bolsa de Valores)</h3>
-          <span id="marketTrendBadge" class="badge-role badge-active">Mercado: +15.00%</span>
+          <span id="marketTrendBadge" class="badge-role badge-active">Mercado: +10.00%</span>
         </div>
         <div class="live-canvas-wrap">
           <canvas id="forexLiveCanvas" width="520" height="220"></canvas>
@@ -218,6 +242,21 @@
         <p class="muted" style="margin-top:10px;">
           Esta gráfica se basa en la bolsa de valores del mercado, moviéndose de forma continua en tiempo real con subidas y bajadas naturales.
         </p>
+      </div>
+
+      <div id="tabPlans" class="section card">
+        <h3>Cómo Funcionan los Planes</h3>
+        <p class="muted" style="margin-bottom:12px;">
+          Tu rendimiento se calcula automáticamente cada <strong>10 minutos</strong> según tu <strong>Saldo Inversión</strong> activo:
+        </p>
+        <div id="plansCatalogList" class="plan-list"></div>
+        <div class="card" style="background:var(--card-2); margin-top:12px; padding:12px;">
+          <div class="muted" style="line-height:1.5;">
+            · <strong>Depósito mínimo:</strong> 50 USDT<br/>
+            · <strong>Retiro mínimo:</strong> 20 USDT (1 retiro cada 24 horas)<br/>
+            · <strong>Referidos:</strong> 2% de comisión por referidos
+          </div>
+        </div>
       </div>
 
       <div id="tabDeposit" class="section card">
@@ -303,9 +342,56 @@
     ];
     let adIndex = 0;
 
+    const INVESTMENT_PLANS = [
+      {
+        id: "tier_starter",
+        name: "Plan Inicial (<$150)",
+        rangeText: "Saldo menor a $150.00",
+        roiText: "10% en 30h",
+        detailText: "180 abonos de 10 min · 10% repartido cada 30 horas",
+        targetPercent: 10,
+        cycleHours: 30,
+        intervalsPerCycle: 30 * 6,
+        matches: (amt) => amt < 150
+      },
+      {
+        id: "tier_silver",
+        name: "Plan Plata ($150–$250)",
+        rangeText: "Saldo de $150.00 a $250.00",
+        roiText: "15% en 24h",
+        detailText: "144 abonos de 10 min · 15% repartido cada 24 horas",
+        targetPercent: 15,
+        cycleHours: 24,
+        intervalsPerCycle: 24 * 6,
+        matches: (amt) => amt >= 150 && amt <= 250
+      },
+      {
+        id: "tier_gold",
+        name: "Plan Oro ($250–$499.99)",
+        rangeText: "Saldo mayor a $250.00 hasta $499.99",
+        roiText: "25% en 24h",
+        detailText: "144 abonos de 10 min · 25% repartido cada 24 horas",
+        targetPercent: 25,
+        cycleHours: 24,
+        intervalsPerCycle: 24 * 6,
+        matches: (amt) => amt > 250 && amt < 500
+      },
+      {
+        id: "tier_vip",
+        name: "Plan VIP ($500+)",
+        rangeText: "Saldo de $500.00 o más",
+        roiText: "30% en 24h",
+        detailText: "144 abonos de 10 min · 30% repartido cada 24 horas",
+        targetPercent: 30,
+        cycleHours: 24,
+        intervalsPerCycle: 24 * 6,
+        matches: (amt) => amt >= 500
+      }
+    ];
+
     let isRegisterMode = false;
     let currentUserData = null;
-    let chartSettings = { dailyTargetPercent: 15, offset: 0 };
+    let chartSettings = { dailyTargetPercent: null, offset: 0 };
     let depositsCache = [];
     let withdrawalsCache = [];
     let movementFilter = "all";
@@ -314,6 +400,43 @@
     let unsubDeposits = null;
     let unsubWithdrawals = null;
     let syncInFlight = false;
+
+    function getInvestmentPlan(invested) {
+      const amt = Number(invested || 0);
+      return INVESTMENT_PLANS.find(p => p.matches(amt)) || INVESTMENT_PLANS[0];
+    }
+
+    function renderPlansCatalog(invested) {
+      const box = document.getElementById("plansCatalogList");
+      if (!box) return;
+      const amt = Number(invested || 0);
+      const activePlan = getInvestmentPlan(amt);
+
+      box.innerHTML = INVESTMENT_PLANS.map(p => {
+        const isCurrent = p.id === activePlan.id;
+        return `
+          <div class="plan-item ${isCurrent ? "current" : ""}">
+            <div class="plan-header">
+              <span class="plan-name">${p.name}</span>
+              <div>
+                <span class="plan-roi">${p.roiText}</span>
+                ${isCurrent ? `<span class="plan-pill-active" style="margin-left:6px;">Activo</span>` : ""}
+              </div>
+            </div>
+            <div class="muted" style="margin-top:4px;">${p.rangeText} · ${p.detailText}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updatePlanUI(invested) {
+      const plan = getInvestmentPlan(invested);
+      const tierEl = document.getElementById("planTierLabel");
+      const badgeEl = document.getElementById("rateBadgeTag");
+      if (tierEl) tierEl.textContent = `${plan.name} (${plan.roiText})`;
+      if (badgeEl) badgeEl.textContent = plan.roiText;
+      renderPlansCatalog(invested);
+    }
 
     function rotateTradingAd() {
       const el = document.getElementById("rotatingAdText");
@@ -431,9 +554,8 @@
     }
 
     function getTenMinuteGain(invested) {
-      const dailyPct = Number(chartSettings.dailyTargetPercent ?? 15);
-      const intervalsPerDay = 24 * 6;
-      return Number(invested || 0) * ((dailyPct / 100) / intervalsPerDay);
+      const plan = getInvestmentPlan(invested);
+      return Number(invested || 0) * ((plan.targetPercent / 100) / plan.intervalsPerCycle);
     }
 
     async function syncTenMinuteProfit(user, data) {
@@ -551,8 +673,11 @@
 
       function stepChart() {
         const invested = Number(currentUserData?.investedBalance || 0);
+        const plan = getInvestmentPlan(invested);
         const baseRef = invested > 0 ? invested : 100;
-        const pct = Number(chartSettings.dailyTargetPercent ?? 15);
+        const pct = chartSettings.dailyTargetPercent !== null && chartSettings.dailyTargetPercent !== undefined
+          ? Number(chartSettings.dailyTargetPercent)
+          : plan.targetPercent;
         const offset = Number(chartSettings.offset || 0);
 
         const trendBias = (pct / 100) * (baseRef * 0.008);
@@ -565,10 +690,10 @@
         points.push(currentValue);
         if (points.length > maxPoints) points.shift();
 
-        drawChart();
+        drawChart(pct);
       }
 
-      function drawChart() {
+      function drawChart(activePct = 10) {
         const dpr = window.devicePixelRatio || 1;
         const rect = canvas.getBoundingClientRect();
         const width = Math.max(260, rect.width || 500);
@@ -628,18 +753,17 @@
         ctx.fillStyle = lineColor;
         ctx.fill();
 
-        const pct = Number(chartSettings.dailyTargetPercent ?? 15);
-        const sign = pct >= 0 ? "+" : "";
-        document.getElementById("marketTrendBadge").textContent = `Mercado: ${sign}${pct.toFixed(2)}%`;
+        const sign = activePct >= 0 ? "+" : "";
+        document.getElementById("marketTrendBadge").textContent = `Mercado: ${sign}${Number(activePct).toFixed(2)}%`;
 
         ctx.fillStyle = "#e5e7eb";
         ctx.font = "12px sans-serif";
         ctx.fillText(`Bolsa en vivo: $${points[points.length - 1].toFixed(2)}`, padX, 15);
       }
 
-      drawChart();
+      drawChart(10);
       setInterval(stepChart, 2000);
-      window.addEventListener("resize", drawChart);
+      window.addEventListener("resize", () => drawChart(getInvestmentPlan(Number(currentUserData?.investedBalance || 0)).targetPercent));
     })();
 
     async function submitDeposit() {
@@ -811,6 +935,7 @@
         depositsCache = [];
         withdrawalsCache = [];
         updateWelcomeBanner(null, null);
+        updatePlanUI(0);
         document.getElementById("authSection").style.display = "block";
         document.getElementById("appSection").style.display = "none";
         document.getElementById("btnLogout").style.display = "none";
@@ -841,21 +966,33 @@
         });
       }
 
-      unsubUser = userRef.onSnapshot((snap) => {
+      unsubUser = userRef.onSnapshot(async (snap) => {
         currentUserData = snap.data() || {};
         updateWelcomeBanner(user, currentUserData);
+
+        const fallbackCode = "FM-" + user.uid.slice(0, 6).toUpperCase();
+        const myCode = currentUserData.referralCode || fallbackCode;
+
+        if (!currentUserData.referralCode || !currentUserData.lastProfitTickAt) {
+          await userRef.set({
+            referralCode: myCode,
+            lastProfitTickAt: currentUserData.lastProfitTickAt || firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+        }
+
         const inv = Number(currentUserData.investedBalance || 0);
         const daily = Number(currentUserData.dailyBalance || 0);
         const refB = Number(currentUserData.referralBonus || 0);
 
+        updatePlanUI(inv);
         document.getElementById("displayInvested").textContent = "$" + inv.toFixed(2);
         document.getElementById("displayDaily").textContent = "$" + daily.toFixed(2);
         document.getElementById("displayRefBonus").textContent = "$" + refB.toFixed(2);
         document.getElementById("availableWithdraw").textContent = "$" + (daily + refB).toFixed(2);
-        document.getElementById("displayMyRefCode").textContent = currentUserData.referralCode || "---";
-        document.getElementById("refCodeBox").textContent = currentUserData.referralCode || "---";
+        document.getElementById("displayMyRefCode").textContent = myCode;
+        document.getElementById("refCodeBox").textContent = myCode;
 
-        syncTenMinuteProfit(user, currentUserData);
+        syncTenMinuteProfit(user, { ...currentUserData, referralCode: myCode });
         updateLiveCountersAndButtons();
       });
 
@@ -863,7 +1000,7 @@
         const data = snap.data() || {};
         document.getElementById("depositWalletDisplay").textContent = data.depositWallet || "Solicita wallet USDT al soporte";
         chartSettings = {
-          dailyTargetPercent: data.dailyTargetPercent ?? 15,
+          dailyTargetPercent: data.dailyTargetPercent ?? null,
           offset: data.offset ?? 0
         };
       });
@@ -887,6 +1024,8 @@
           console.error("Withdrawals listener error:", err);
         });
     });
+
+    renderPlansCatalog(0);
   </script>
 </body>
 </html>
