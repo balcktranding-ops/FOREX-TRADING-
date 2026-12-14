@@ -3,162 +3,200 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FOREX META</title>
+  <title>FOREX META · Terminal Roja</title>
   <style>
     :root {
-      --bg: #0b0e14;
-      --card: #131823;
-      --card-2: #1a2130;
-      --accent: #00d084;
-      --warn: #f59e0b;
+      --bg: #070507;
+      --card: rgba(22, 10, 14, 0.92);
+      --card-2: rgba(34, 14, 20, 0.92);
+      --accent: #ff2a4b;
+      --accent-soft: #ff6b81;
+      --accent-glow: rgba(255, 42, 75, 0.28);
+      --warn: #ff8c42;
       --danger: #ef4444;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --border: #252f42;
+      --text: #fff5f7;
+      --muted: #b3929a;
+      --border: rgba(255, 42, 75, 0.26);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(255, 42, 75, 0.16), transparent 55%),
+        linear-gradient(rgba(255, 42, 75, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 42, 75, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+      color: var(--text);
+      padding-bottom: 84px;
+    }
     .container { max-width: 540px; margin: 0 auto; padding: 16px; }
-    header { display: flex; justify-content: space-between; align-items: center; padding: 12px 0 16px; border-bottom: 1px solid var(--border); }
-    .brand { font-size: 1.35rem; font-weight: 800; letter-spacing: 0.5px; color: var(--accent); }
-    .badge-role { font-size: 0.72rem; padding: 4px 10px; border-radius: 999px; background: var(--card-2); color: var(--muted); border: 1px solid var(--border); }
-    .badge-active { background: rgba(0, 208, 132, 0.15); color: var(--accent); border-color: var(--accent); font-weight: 700; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0 16px; border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      font-size: 1.35rem; font-weight: 900; letter-spacing: 1.2px;
+      color: var(--accent); text-shadow: 0 0 14px var(--accent-glow);
+    }
+    .badge-role {
+      font-size: 0.72rem; padding: 4px 10px; border-radius: 999px;
+      background: var(--card-2); color: var(--muted); border: 1px solid var(--border);
+    }
+    .badge-active {
+      background: rgba(255, 42, 75, 0.16); color: var(--accent-soft);
+      border-color: var(--accent); font-weight: 700; box-shadow: 0 0 10px rgba(255, 42, 75, 0.2);
+    }
 
     .hero-banner {
       margin-top: 14px;
-      background: linear-gradient(135deg, #102a24 0%, #131823 100%);
-      border: 1px solid rgba(0, 208, 132, 0.35);
+      background: linear-gradient(135deg, rgba(58, 12, 22, 0.92) 0%, rgba(18, 8, 12, 0.96) 100%);
+      border: 1px solid rgba(255, 42, 75, 0.45);
+      box-shadow: 0 8px 24px rgba(255, 42, 75, 0.12);
       border-radius: 14px;
       padding: 14px 16px;
     }
     .welcome-trader {
-      font-size: 0.84rem;
-      font-weight: 800;
-      color: var(--accent);
-      letter-spacing: 0.3px;
-      margin-bottom: 5px;
+      font-size: 0.82rem; font-weight: 800; color: var(--accent-soft);
+      letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 5px;
     }
-    .hero-banner p { font-size: 0.96rem; font-weight: 700; color: #eafff7; line-height: 1.35; transition: opacity 0.25s ease; }
-    .hero-banner span { display: block; font-size: 0.76rem; color: var(--muted); margin-top: 6px; }
+    .hero-banner p {
+      font-size: 0.96rem; font-weight: 700; color: #fff0f3;
+      line-height: 1.35; transition: opacity 0.25s ease;
+    }
+    .hero-banner span { display: block; font-size: 0.75rem; color: var(--muted); margin-top: 7px; }
 
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-top: 14px; }
-    .card h3 { font-size: 0.95rem; margin-bottom: 10px; color: var(--text); }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-top: 14px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+    .card h3 {
+      font-size: 0.95rem; margin-bottom: 10px; color: var(--text);
+      letter-spacing: 0.3px;
+    }
     input, select {
       width: 100%; padding: 11px 12px; margin-bottom: 10px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 0.92rem;
+      border: 1px solid var(--border); background: var(--card-2);
+      color: var(--text); font-size: 0.92rem; outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 42, 75, 0.2);
     }
     button {
-      width: 100%; padding: 11px; border: none; border-radius: 10px; font-weight: 700;
-      font-size: 0.92rem; cursor: pointer; transition: opacity 0.2s;
+      width: 100%; padding: 11px; border: none; border-radius: 10px;
+      font-weight: 800; font-size: 0.9rem; cursor: pointer;
+      letter-spacing: 0.3px; transition: transform 0.12s ease, opacity 0.2s ease;
     }
-    button:active { opacity: 0.8; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: var(--accent); color: #051b11; }
-    .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-warn { background: var(--warn); color: #1b1202; }
-    .btn-sm { padding: 7px 10px; font-size: 0.8rem; width: auto; }
+    button:active { transform: scale(0.99); opacity: 0.85; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, #ff2a4b 0%, #c81432 100%);
+      color: #ffffff; box-shadow: 0 4px 16px rgba(255, 42, 75, 0.35);
+    }
+    .btn-secondary {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+    }
+    .btn-warn {
+      background: linear-gradient(135deg, #ff4d6d 0%, #b51734 100%);
+      color: #ffffff; box-shadow: 0 4px 14px rgba(255, 77, 109, 0.28);
+    }
+    .btn-sm { padding: 7px 10px; font-size: 0.78rem; width: auto; }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
-    .stat-label { font-size: 0.76rem; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 4px; }
-    .stat-value { font-size: 1.35rem; font-weight: 800; margin-top: 6px; color: var(--text); }
-    .stat-value.green { color: var(--accent); }
-    .lock-tag { font-size: 0.68rem; background: #1e2638; padding: 2px 6px; border-radius: 6px; color: var(--muted); white-space: nowrap; }
+    .stat-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px;
+    }
+    .stat-label {
+      font-size: 0.75rem; color: var(--muted);
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    }
+    .stat-value {
+      font-size: 1.35rem; font-weight: 800; margin-top: 6px;
+      color: var(--text); font-variant-numeric: tabular-nums;
+    }
+    .stat-value.crimson {
+      color: var(--accent-soft); text-shadow: 0 0 12px rgba(255, 42, 75, 0.3);
+    }
+    .lock-tag {
+      font-size: 0.68rem; background: rgba(255, 42, 75, 0.14);
+      border: 1px solid rgba(255, 42, 75, 0.25); padding: 2px 6px;
+      border-radius: 6px; color: var(--accent-soft); white-space: nowrap;
+    }
 
     .tabs { display: flex; gap: 6px; margin-top: 14px; overflow-x: auto; padding-bottom: 4px; }
-    .tab-btn { flex: 1; padding: 9px 10px; background: var(--card); color: var(--muted); border: 1px solid var(--border); border-radius: 10px; font-size: 0.78rem; white-space: nowrap; }
-    .tab-btn.active { background: var(--accent); color: #062014; border-color: var(--accent); }
+    .tab-btn {
+      flex: 1; padding: 9px 10px; background: var(--card); color: var(--muted);
+      border: 1px solid var(--border); border-radius: 10px; font-size: 0.78rem; white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--accent); color: #ffffff;
+      border-color: var(--accent); box-shadow: 0 0 12px rgba(255, 42, 75, 0.35);
+    }
     .section { display: none; }
     .section.active { display: block; }
 
     .plan-list { display: flex; flex-direction: column; gap: 10px; }
     .plan-item {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px;
     }
     .plan-item.current {
-      border-color: var(--accent);
-      background: rgba(0, 208, 132, 0.08);
+      border-color: var(--accent); background: rgba(255, 42, 75, 0.12);
+      box-shadow: 0 0 14px rgba(255, 42, 75, 0.16);
     }
     .plan-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .plan-name { font-size: 0.9rem; font-weight: 800; color: var(--text); }
-    .plan-roi { font-size: 0.85rem; font-weight: 800; color: var(--accent); }
+    .plan-roi { font-size: 0.85rem; font-weight: 800; color: var(--accent-soft); }
     .plan-pill-active {
-      font-size: 0.68rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(0, 208, 132, 0.2);
-      color: var(--accent);
-      font-weight: 700;
+      font-size: 0.68rem; padding: 2px 8px; border-radius: 999px;
+      background: rgba(255, 42, 75, 0.24); color: #ffffff; font-weight: 700;
     }
 
     .wallet-box {
-      background: #0e131d; border: 1px dashed var(--accent); border-radius: 10px;
-      padding: 10px; font-family: monospace; font-size: 0.82rem; word-break: break-all; margin: 8px 0;
+      background: #0b0608; border: 1px dashed var(--accent); border-radius: 10px;
+      padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem; word-break: break-all; margin: 8px 0; color: #ffd6de;
     }
     .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .muted { color: var(--muted); font-size: 0.8rem; }
 
     .live-canvas-wrap {
-      background: #0d121b;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      margin-top: 6px;
+      background: #0a0608; border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; margin-top: 6px;
     }
-    canvas#forexLiveCanvas {
-      width: 100%;
-      height: 220px;
-      display: block;
-    }
+    canvas#forexLiveCanvas { width: 100%; height: 220px; display: block; }
 
     .filter-row { display: flex; gap: 6px; margin-bottom: 12px; }
     .filter-pill {
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      width: auto;
-      background: var(--card-2);
-      color: var(--muted);
-      border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 999px; font-size: 0.75rem; width: auto;
+      background: var(--card-2); color: var(--muted); border: 1px solid var(--border);
     }
     .filter-pill.active {
-      background: rgba(0, 208, 132, 0.16);
-      color: var(--accent);
-      border-color: var(--accent);
+      background: rgba(255, 42, 75, 0.2); color: #ffffff; border-color: var(--accent);
     }
     .tx-list { display: flex; flex-direction: column; gap: 8px; }
     .tx-item {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; display: flex; justify-content: space-between;
+      align-items: center; gap: 10px;
     }
     .tx-title { font-size: 0.85rem; font-weight: 700; }
-    .tx-amount-in { color: var(--accent); font-weight: 800; font-size: 0.9rem; text-align: right; }
+    .tx-amount-in { color: var(--accent-soft); font-weight: 800; font-size: 0.9rem; text-align: right; }
     .tx-amount-out { color: var(--warn); font-weight: 800; font-size: 0.9rem; text-align: right; }
     .status-pill {
-      display: inline-block;
-      margin-top: 4px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.7rem;
-      font-weight: 700;
+      display: inline-block; margin-top: 4px; padding: 2px 8px;
+      border-radius: 999px; font-size: 0.7rem; font-weight: 700;
     }
     .st-pending { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
-    .st-approved { background: rgba(0, 208, 132, 0.18); color: #34d399; }
-    .st-rejected { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .st-approved { background: rgba(255, 42, 75, 0.2); color: #ff8fa3; }
+    .st-rejected { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
 
     .toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: #1f2937; color: #fff; padding: 10px 16px; border-radius: 10px;
-      border: 1px solid var(--accent); font-size: 0.85rem; z-index: 999; display: none;
+      background: #1b0b10; color: #fff; padding: 10px 16px; border-radius: 10px;
+      border: 1px solid var(--accent); box-shadow: 0 6px 20px rgba(255, 42, 75, 0.3);
+      font-size: 0.85rem; z-index: 999; display: none;
     }
   </style>
 </head>
@@ -175,7 +213,7 @@
     <div class="hero-banner">
       <div class="welcome-trader" id="welcomeTraderBanner">Bienvenido Trader</div>
       <p id="rotatingAdText">La consistencia vence a la improvisación: cada paso bien ejecutado suma en el largo plazo.</p>
-      <span id="planSummaryBanner">Planes: &lt;$150 (10%/30h) · $150–$250 (15%/24h) · $250–$499 (25%/24h) · $500+ (30%/24h)</span>
+      <span id="planSummaryBanner">Planes: &lt;$150 (10%/30h) · $150–$250 (15%/24h) · $250–$499 (25%/24h) · $500+ (30%/24h) · Ret. mín. 30 USDT</span>
     </div>
 
     <div id="authSection" class="card">
@@ -187,7 +225,7 @@
       <button class="btn-primary" id="btnAuthSubmit" onclick="handleAuth()">Entrar</button>
       <p class="muted" style="margin-top:10px; text-align:center;">
         <span id="toggleAuthText">¿No tienes cuenta?</span>
-        <a href="#" style="color:var(--accent); font-weight:700;" onclick="toggleAuthMode(event)">Crear cuenta</a>
+        <a href="#" style="color:var(--accent-soft); font-weight:700;" onclick="toggleAuthMode(event)">Crear cuenta</a>
       </p>
     </div>
 
@@ -206,7 +244,7 @@
             <span>Generado Diario</span>
             <span class="lock-tag" id="rateBadgeTag">10%/30h</span>
           </div>
-          <div class="stat-value green" id="displayDaily">$0.00</div>
+          <div class="stat-value crimson" id="displayDaily">$0.00</div>
           <div class="muted" id="nextTenMinLabel" style="margin-top:4px;">Próximo abono 10m: --:--</div>
         </div>
       </div>
@@ -214,7 +252,7 @@
       <div class="card" style="padding:12px 16px; display:flex; justify-content:space-between; align-items:center;">
         <div>
           <div class="muted">Comisión por Referidos (2%)</div>
-          <div style="font-size:1.1rem; font-weight:800; color:var(--accent);" id="displayRefBonus">$0.00</div>
+          <div style="font-size:1.1rem; font-weight:800; color:var(--accent-soft);" id="displayRefBonus">$0.00</div>
         </div>
         <div style="text-align:right;">
           <div class="muted">Tu Código</div>
@@ -253,7 +291,7 @@
         <div class="card" style="background:var(--card-2); margin-top:12px; padding:12px;">
           <div class="muted" style="line-height:1.5;">
             · <strong>Depósito mínimo:</strong> 50 USDT<br/>
-            · <strong>Retiro mínimo:</strong> 20 USDT (1 retiro cada 24 horas)<br/>
+            · <strong>Retiro mínimo:</strong> 30 USDT (1 retiro cada 24 horas)<br/>
             · <strong>Referidos:</strong> 2% de comisión por referidos
           </div>
         </div>
@@ -273,12 +311,12 @@
       <div id="tabWithdraw" class="section card">
         <h3>Solicitar Retiro de Ganancias</h3>
         <p class="muted" style="margin-bottom:6px;">
-          Disponible para retiro (Generado + Referidos): <strong id="availableWithdraw" style="color:var(--accent);">$0.00</strong>
+          Disponible para retiro (Generado + Referidos): <strong id="availableWithdraw" style="color:var(--accent-soft);">$0.00</strong>
         </p>
         <p class="muted" id="withdrawRulesHint" style="margin-bottom:10px;">
-          Mínimo de retiro: <strong>20 USDT</strong> · Frecuencia: <strong>1 retiro cada 24 horas</strong>
+          Mínimo de retiro: <strong>30 USDT</strong> · Frecuencia: <strong>1 retiro cada 24 horas</strong>
         </p>
-        <input type="number" id="withdrawAmount" placeholder="Monto a retirar en USDT (mín. 20)" min="20" step="any" />
+        <input type="number" id="withdrawAmount" placeholder="Monto a retirar en USDT (mín. 30)" min="30" step="any" />
         <input type="text" id="withdrawWallet" placeholder="Tu dirección de Wallet USDT para recibir el pago" />
         <button class="btn-warn" id="btnSubmitWithdraw" onclick="submitWithdraw()">Enviar Solicitud de Retiro</button>
       </div>
@@ -330,7 +368,7 @@
     const TEN_MINUTES_MS = 10 * 60 * 1000;
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
     const MIN_DEPOSIT_USDT = 50;
-    const MIN_WITHDRAW_USDT = 20;
+    const MIN_WITHDRAW_USDT = 30;
 
     const TRADING_ADS = [
       "La consistencia vence a la improvisación: cada paso bien ejecutado suma en el largo plazo.",
@@ -715,8 +753,8 @@
         const range = Math.max(0.25, maxVal - minVal);
 
         const isUp = points[points.length - 1] >= points[0];
-        const lineColor = isUp ? "#00d084" : "#f59e0b";
-        const topFill = isUp ? "rgba(0, 208, 132, 0.24)" : "rgba(245, 158, 11, 0.22)";
+        const lineColor = isUp ? "#ff2a4b" : "#ff8c42";
+        const topFill = isUp ? "rgba(255, 42, 75, 0.28)" : "rgba(255, 140, 66, 0.22)";
 
         ctx.beginPath();
         points.forEach((val, idx) => {
@@ -731,7 +769,7 @@
 
         const grad = ctx.createLinearGradient(0, padTop, 0, height - padBottom);
         grad.addColorStop(0, topFill);
-        grad.addColorStop(1, "rgba(13, 18, 27, 0)");
+        grad.addColorStop(1, "rgba(10, 6, 8, 0)");
         ctx.fillStyle = grad;
         ctx.fill();
 
@@ -756,7 +794,7 @@
         const sign = activePct >= 0 ? "+" : "";
         document.getElementById("marketTrendBadge").textContent = `Mercado: ${sign}${Number(activePct).toFixed(2)}%`;
 
-        ctx.fillStyle = "#e5e7eb";
+        ctx.fillStyle = "#ffe5ea";
         ctx.font = "12px sans-serif";
         ctx.fillText(`Bolsa en vivo: $${points[points.length - 1].toFixed(2)}`, padX, 15);
       }
