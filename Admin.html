@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FOREX META · Panel Admin</title>
+  <style>
+    :root {
+      --bg: #070507;
+      --card: rgba(22, 10, 14, 0.94);
+      --card-2: rgba(34, 14, 20, 0.94);
+      --accent: #ff2a4b;
+      --accent-soft: #ff6b81;
+      --accent-glow: rgba(255, 42, 75, 0.28);
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --text: #fff5f7;
+      --muted: #b3929a;
+      --border: rgba(255, 42, 75, 0.28);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(255, 42, 75, 0.18), transparent 55%),
+        linear-gradient(rgba(255, 42, 75, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 42, 75, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+      color: var(--text);
+      padding-bottom: 80px;
+    }
+    .container { max-width: 820px; margin: 0 auto; padding: 16px; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0 16px; border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      font-size: 1.3rem; font-weight: 900; letter-spacing: 1.2px;
+      color: var(--accent); text-shadow: 0 0 14px var(--accent-glow);
+    }
+    .brand span {
+      font-size: 0.72rem; background: rgba(255, 42, 75, 0.18);
+      border: 1px solid var(--accent); color: #fff;
+      padding: 3px 8px; border-radius: 999px; margin-left: 8px; vertical-align: middle;
+    }
+    .badge-role {
+      font-size: 0.74rem; padding: 4px 10px; border-radius: 999px;
+      background: var(--card-2); color: var(--muted); border: 1px solid var(--border);
+    }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-top: 14px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+    }
+    .card h3 { font-size: 0.98rem; margin-bottom: 10px; color: var(--text); letter-spacing: 0.3px; }
+    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 10px 12px; margin-bottom: 10px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card-2);
+      color: var(--text); font-size: 0.9rem; outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 42, 75, 0.22);
+    }
+    button {
+      padding: 10px 14px; border: none; border-radius: 10px;
+      font-weight: 800; font-size: 0.85rem; cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+    button:active { transform: scale(0.99); opacity: 0.85; }
+    .btn-full { width: 100%; }
+    .btn-primary {
+      background: linear-gradient(135deg, #ff2a4b 0%, #c81432 100%);
+      color: #fff; box-shadow: 0 4px 16px rgba(255, 42, 75, 0.32);
+    }
+    .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-approve { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .btn-reject { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 640px) {
+      .grid-4 { grid-template-columns: 1fr 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .stat-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px;
+    }
+    .stat-label { font-size: 0.74rem; color: var(--muted); }
+    .stat-value {
+      font-size: 1.25rem; font-weight: 800; margin-top: 6px;
+      color: var(--accent-soft); font-variant-numeric: tabular-nums;
+    }
+
+    .tabs { display: flex; gap: 6px; margin-top: 14px; overflow-x: auto; padding-bottom: 4px; }
+    .tab-btn {
+      flex: 1; padding: 9px 12px; background: var(--card); color: var(--muted);
+      border: 1px solid var(--border); border-radius: 10px; font-size: 0.8rem; white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--accent); color: #fff; border-color: var(--accent);
+      box-shadow: 0 0 12px rgba(255, 42, 75, 0.35);
+    }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .item-list { display: flex; flex-direction: column; gap: 10px; }
+    .item-card {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px;
+    }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .muted { color: var(--muted); font-size: 0.8rem; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; word-break: break-all; }
+
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 0.7rem; font-weight: 700;
+    }
+    .st-pending { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .st-approved { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .st-rejected { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+
+    .user-edit-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px;
+    }
+    @media (max-width: 640px) {
+      .user-edit-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .user-edit-grid input, .user-edit-grid select { margin-bottom: 0; padding: 8px 10px; font-size: 0.82rem; }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #1b0b10; color: #fff; padding: 10px 16px; border-radius: 10px;
+      border: 1px solid var(--accent); box-shadow: 0 6px 20px rgba(255, 42, 75, 0.35);
+      font-size: 0.85rem; z-index: 999; display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">FOREX META <span>ADMIN</span></div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span id="adminBadge" class="badge-role">Desconectado</span>
+        <button id="btnLogout" class="btn-secondary btn-sm" style="display:none;" onclick="logoutAdmin()">Salir</button>
+      </div>
+    </header>
+
+    <div id="loginSection" class="card" style="max-width:440px; margin:24px auto;">
+      <h3>Acceso de Administrador</h3>
+      <p class="muted" style="margin-bottom:12px;">Inicia sesión con una cuenta que tenga rol <strong>admin</strong> en Firestore.</p>
+      <input type="email" id="adminEmail" placeholder="Correo de administrador" />
+      <input type="password" id="adminPass" placeholder="Contraseña" />
+      <button class="btn-primary btn-full" onclick="loginAdmin()">Entrar al Panel</button>
+    </div>
+
+    <div id="deniedSection" class="card" style="display:none; text-align:center;">
+      <h3 style="color:#fca5a5;">Acceso Denegado</h3>
+      <p class="muted" style="margin-bottom:12px;">Esta cuenta no tiene permisos de administrador (<code>role: "admin"</code>).</p>
+      <button class="btn-secondary btn-sm" onclick="logoutAdmin()">Cerrar Sesión</button>
+    </div>
+
+    <div id="panelSection" style="display:none;">
+      <div class="grid-4">
+        <div class="stat-box">
+          <div class="stat-label">Total Invertido</div>
+          <div class="stat-value" id="statTotalInvested">$0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Ganancias Usuarios</div>
+          <div class="stat-value" id="statTotalDaily">$0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Depósitos Pendientes</div>
+          <div class="stat-value" id="statPendingDeps">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Retiros Pendientes (Mín. $100)</div>
+          <div class="stat-value" id="statPendingWiths">0</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('tabDeposits', this)">Depósitos</button>
+        <button class="tab-btn" onclick="switchTab('tabWithdrawals', this)">Retiros</button>
+        <button class="tab-btn" onclick="switchTab('tabUsers', this)">Usuarios</button>
+        <button class="tab-btn" onclick="switchTab('tabSettings', this)">Wallet y Gráfica</button>
+      </div>
+
+      <!-- DEPÓSITOS -->
+      <div id="tabDeposits" class="section active card">
+        <div class="row-between" style="margin-bottom:10px;">
+          <h3>Solicitudes de Depósito</h3>
+          <select id="depStatusFilter" style="width:auto; margin:0; padding:6px 10px;" onchange="renderDeposits()">
+            <option value="pending">Pendientes</option>
+            <option value="all">Todos</option>
+            <option value="approved">Aprobados</option>
+            <option value="rejected">Rechazados</option>
+          </select>
+        </div>
+        <div id="depositsList" class="item-list">
+          <p class="muted">Cargando depósitos...</p>
+        </div>
+      </div>
+
+      <!-- RETIROS -->
+      <div id="tabWithdrawals" class="section card">
+        <div class="row-between" style="margin-bottom:10px;">
+          <h3>Solicitudes de Retiro (Mín. 100 USDT)</h3>
+          <select id="withStatusFilter" style="width:auto; margin:0; padding:6px 10px;" onchange="renderWithdrawals()">
+            <option value="pending">Pendientes</option>
+            <option value="all">Todos</option>
+            <option value="approved">Pagados / Aprobados</option>
+            <option value="rejected">Rechazados</option>
+          </select>
+        </div>
+        <div id="withdrawalsList" class="item-list">
+          <p class="muted">Cargando retiros...</p>
+        </div>
+      </div>
+
+      <!-- USUARIOS -->
+      <div id="tabUsers" class="section card">
+        <div class="row-between" style="margin-bottom:10px;">
+          <h3>Gestión de Usuarios (<span id="usersCount">0</span>)</h3>
+          <input type="text" id="userSearchInput" placeholder="Buscar por correo, nombre o código..." style="max-width:260px; margin:0; padding:7px 10px;" oninput="renderUsers()" />
+        </div>
+        <div id="usersList" class="item-list">
+          <p class="muted">Cargando usuarios...</p>
+        </div>
+      </div>
+
+      <!-- CONFIGURACIÓN GLOBAL -->
+      <div id="tabSettings" class="section card">
+        <h3>Configuración Global y Control de Gráfica</h3>
+        <label for="cfgDepositWallet">Wallet Oficial de Depósito (USDT TRC20 / BEP20)</label>
+        <input type="text" id="cfgDepositWallet" placeholder="Ingresa la dirección USDT oficial" />
+
+        <div class="grid-2">
+          <div>
+            <label for="cfgChartPercent">Tendencia Gráfica en Vivo (% opcional; vacío = automático por plan)</label>
+            <input type="number" id="cfgChartPercent" step="any" placeholder="Ej: 15 o -5 (vacío = auto)" />
+          </div>
+          <div>
+            <label for="cfgChartOffset">Desplazamiento Nivel Gráfica (Offset $)</label>
+            <input type="number" id="cfgChartOffset" step="any" placeholder="Ej: 0" />
+          </div>
+        </div>
+
+        <button class="btn-primary btn-full" onclick="saveGlobalSettings()">Guardar Configuración Global</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBh2jNBIWWw1ejRXtHHtBRu0bJWV98P_Bk",
+      authDomain: "forex-meta.firebaseapp.com",
+      projectId: "forex-meta",
+      storageBucket: "forex-meta.firebasestorage.app",
+      messagingSenderId: "277756604611",
+      appId: "1:277756604611:web:5cbd5ee0ca9ddcc1897276"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    let allUsers = [];
+    let allDeposits = [];
+    let allWithdrawals = [];
+    let listeners = [];
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => { t.style.display = "none"; }, 3200);
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    async function loginAdmin() {
+      const email = document.getElementById("adminEmail").value.trim();
+      const pass = document.getElementById("adminPass").value.trim();
+      if (!email || !pass) return showToast("Completa correo y contraseña");
+      try {
+        await auth.signInWithEmailAndPassword(email, pass);
+      } catch (err) {
+        showToast("Error: " + err.message);
+      }
+    }
+
+    function logoutAdmin() {
+      auth.signOut();
+    }
+
+    function clearListeners() {
+      listeners.forEach(fn => { if (typeof fn === "function") fn(); });
+      listeners = [];
+    }
+
+    function toMillis(ts) {
+      if (!ts) return 0;
+      if (typeof ts.toMillis === "function") return ts.toMillis();
+      if (ts instanceof Date) return ts.getTime();
+      if (typeof ts === "number") return ts;
+      return 0;
+    }
+
+    function formatDate(ts) {
+      const ms = toMillis(ts);
+      if (!ms) return "Reciente";
+      return new Date(ms).toLocaleString("es-VE", {
+        day: "2-digit", month: "2-digit", year: "2-digit",
+        hour: "2-digit", minute: "2-digit"
+      });
+    }
+
+    function statusPill(st) {
+      const s = (st || "pending").toLowerCase();
+      if (s === "approved") return `<span class="pill st-approved">Aprobado</span>`;
+      if (s === "rejected") return `<span class="pill st-rejected">Rechazado</span>`;
+      return `<span class="pill st-pending">Pendiente</span>`;
+    }
+
+    function updateSummaryStats() {
+      const totalInv = allUsers.reduce((acc, u) => acc + Number(u.investedBalance || 0), 0);
+      const totalDaily = allUsers.reduce((acc, u) => acc + Number(u.dailyBalance || 0), 0);
+      const pendDeps = allDeposits.filter(d => (d.status || "pending") === "pending").length;
+      const pendWiths = allWithdrawals.filter(w => (w.status || "pending") === "pending").length;
+
+      document.getElementById("statTotalInvested").textContent = "$" + totalInv.toFixed(2);
+      document.getElementById("statTotalDaily").textContent = "$" + totalDaily.toFixed(2);
+      document.getElementById("statPendingDeps").textContent = pendDeps;
+      document.getElementById("statPendingWiths").textContent = pendWiths;
+    }
+
+    function renderDeposits() {
+      const container = document.getElementById("depositsList");
+      const filter = document.getElementById("depStatusFilter").value;
+      const list = allDeposits
+        .filter(d => filter === "all" || (d.status || "pending") === filter)
+        .sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
+
+      if (!list.length) {
+        container.innerHTML = `<p class="muted">No hay depósitos en esta vista.</p>`;
+        return;
+      }
+
+      container.innerHTML = list.map(d => {
+        const isPending = (d.status || "pending") === "pending";
+        return `
+          <div class="item-card">
+            <div class="row-between">
+              <div>
+                <strong>${d.email || d.uid}</strong> · <span style="color:var(--accent-soft); font-weight:800;">+$${Number(d.amount || 0).toFixed(2)} USDT</span>
+                <div class="muted">${formatDate(d.createdAt)} · TX: <span class="mono">${d.txHash || "Sin hash"}</span></div>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                ${statusPill(d.status)}
+                ${isPending ? `
+                  <button class="btn-approve btn-sm" onclick="approveDeposit('${d.id}')">Aprobar</button>
+                  <button class="btn-reject btn-sm" onclick="rejectDeposit('${d.id}')">Rechazar</button>
+                ` : ""}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function approveDeposit(depId) {
+      const dep = allDeposits.find(x => x.id === depId);
+      if (!dep || dep.status !== "pending") return;
+
+      const amount = Number(dep.amount || 0);
+      const userRef = db.collection("users").doc(dep.uid);
+      const userSnap = await userRef.get();
+      if (!userSnap.exists) return showToast("Usuario no encontrado");
+      const uData = userSnap.data() || {};
+
+      const batch = db.batch();
+      batch.update(db.collection("deposits").doc(depId), {
+        status: "approved",
+        processedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      const userUpdate = {
+        investedBalance: firebase.firestore.FieldValue.increment(amount)
+      };
+      if (!uData.lastProfitTickAt) {
+        userUpdate.lastProfitTickAt = firebase.firestore.FieldValue.serverTimestamp();
+      }
+      batch.update(userRef, userUpdate);
+
+      // Comisión 2% al patrocinador si existe código referredBy
+      if (uData.referredBy) {
+        const refQuery = await db.collection("users")
+          .where("referralCode", "==", String(uData.referredBy).trim().toUpperCase())
+          .limit(1)
+          .get();
+        if (!refQuery.empty) {
+          const sponsorDoc = refQuery.docs[0];
+          if (sponsorDoc.id !== dep.uid) {
+            const bonus = Number((amount * 0.02).toFixed(4));
+            batch.update(sponsorDoc.ref, {
+              referralBonus: firebase.firestore.FieldValue.increment(bonus)
+            });
+          }
+        }
+      }
+
+      await batch.commit();
+      showToast(`Depósito de $${amount.toFixed(2)} aprobado`);
+    }
+
+    async function rejectDeposit(depId) {
+      await db.collection("deposits").doc(depId).update({
+        status: "rejected",
+        processedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      showToast("Depósito rechazado");
+    }
+
+    function renderWithdrawals() {
+      const container = document.getElementById("withdrawalsList");
+      const filter = document.getElementById("withStatusFilter").value;
+      const list = allWithdrawals
+        .filter(w => filter === "all" || (w.status || "pending") === filter)
+        .sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
+
+      if (!list.length) {
+        container.innerHTML = `<p class="muted">No hay retiros en esta vista.</p>`;
+        return;
+      }
+
+      container.innerHTML = list.map(w => {
+        const isPending = (w.status || "pending") === "pending";
+        return `
+          <div class="item-card">
+            <div class="row-between">
+              <div>
+                <strong>${w.email || w.uid}</strong> · <span style="color:#fbbf24; font-weight:800;">$${Number(w.amount || 0).toFixed(2)} USDT</span>
+                <div class="muted">${formatDate(w.createdAt)}</div>
+                <div class="mono" style="margin-top:4px; color:#ffd6de;">Wallet: ${w.wallet || "N/A"}</div>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                ${statusPill(w.status)}
+                ${isPending ? `
+                  <button class="btn-approve btn-sm" onclick="approveWithdrawal('${w.id}')">Marcar Pagado</button>
+                  <button class="btn-reject btn-sm" onclick="rejectWithdrawal('${w.id}')">Rechazar y Devolver</button>
+                ` : ""}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function approveWithdrawal(withId) {
+      await db.collection("withdrawals").doc(withId).update({
+        status: "approved",
+        processedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      showToast("Retiro marcado como pagado");
+    }
+
+    async function rejectWithdrawal(withId) {
+      const w = allWithdrawals.find(x => x.id === withId);
+      if (!w || w.status !== "pending") return;
+
+      const amount = Number(w.amount || 0);
+      const batch = db.batch();
+      batch.update(db.collection("withdrawals").doc(withId), {
+        status: "rejected",
+        processedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      batch.update(db.collection("users").doc(w.uid), {
+        dailyBalance: firebase.firestore.FieldValue.increment(amount)
+      });
+      await batch.commit();
+      showToast(`Retiro rechazado y $${amount.toFixed(2)} devueltos al usuario`);
+    }
+
+    function renderUsers() {
+      const container = document.getElementById("usersList");
+      const q = (document.getElementById("userSearchInput").value || "").trim().toLowerCase();
+      const filtered = allUsers.filter(u =>
+        !q ||
+        (u.email || "").toLowerCase().includes(q) ||
+        (u.name || "").toLowerCase().includes(q) ||
+        (u.referralCode || "").toLowerCase().includes(q)
+      );
+
+      document.getElementById("usersCount").textContent = filtered.length;
+
+      if (!filtered.length) {
+        container.innerHTML = `<p class="muted">No se encontraron usuarios.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(u => `
+        <div class="item-card">
+          <div class="row-between">
+            <div>
+              <strong>${u.name || "Trader"}</strong> · <span class="muted">${u.email || u.id}</span>
+              <div class="muted">Código: <span class="mono">${u.referralCode || "---"}</span> · Referido por: <span class="mono">${u.referredBy || "Ninguno"}</span></div>
+            </div>
+            <button class="btn-primary btn-sm" onclick="saveUserChanges('${u.id}')">Guardar</button>
+          </div>
+          <div class="user-edit-grid">
+            <div>
+              <label>Inversión ($)</label>
+              <input type="number" step="any" id="u_inv_${u.id}" value="${Number(u.investedBalance || 0)}" />
+            </div>
+            <div>
+              <label>Generado ($)</label>
+              <input type="number" step="any" id="u_daily_${u.id}" value="${Number(u.dailyBalance || 0)}" />
+            </div>
+            <div>
+              <label>Referidos ($)</label>
+              <input type="number" step="any" id="u_ref_${u.id}" value="${Number(u.referralBonus || 0)}" />
+            </div>
+            <div>
+              <label>Rol</label>
+              <select id="u_role_${u.id}">
+                <option value="user" ${(u.role || "user") === "user" ? "selected" : ""}>user</option>
+                <option value="admin" ${u.role === "admin" ? "selected" : ""}>admin</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function saveUserChanges(uid) {
+      const inv = parseFloat(document.getElementById(`u_inv_${uid}`).value) || 0;
+      const daily = parseFloat(document.getElementById(`u_daily_${uid}`).value) || 0;
+      const refB = parseFloat(document.getElementById(`u_ref_${uid}`).value) || 0;
+      const role = document.getElementById(`u_role_${uid}`).value;
+
+      await db.collection("users").doc(uid).update({
+        investedBalance: inv,
+        dailyBalance: daily,
+        referralBonus: refB,
+        role
+      });
+      showToast("Datos del usuario actualizados");
+    }
+
+    async function saveGlobalSettings() {
+      const depositWallet = document.getElementById("cfgDepositWallet").value.trim();
+      const rawPct = document.getElementById("cfgChartPercent").value.trim();
+      const rawOffset = document.getElementById("cfgChartOffset").value.trim();
+
+      const dailyTargetPercent = rawPct === "" ? null : Number(rawPct);
+      const offset = rawOffset === "" ? 0 : Number(rawOffset);
+
+      await db.collection("settings").doc("global").set({
+        depositWallet,
+        dailyTargetPercent,
+        offset,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+
+      showToast("Configuración global guardada");
+    }
+
+    function startAdminListeners() {
+      clearListeners();
+
+      listeners.push(db.collection("users").onSnapshot(snap => {
+        allUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        updateSummaryStats();
+        renderUsers();
+      }));
+
+      listeners.push(db.collection("deposits").onSnapshot(snap => {
+        allDeposits = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        updateSummaryStats();
+        renderDeposits();
+      }));
+
+      listeners.push(db.collection("withdrawals").onSnapshot(snap => {
+        allWithdrawals = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        updateSummaryStats();
+        renderWithdrawals();
+      }));
+
+      listeners.push(db.collection("settings").doc("global").onSnapshot(snap => {
+        const data = snap.data() || {};
+        document.getElementById("cfgDepositWallet").value = data.depositWallet || "";
+        document.getElementById("cfgChartPercent").value =
+          data.dailyTargetPercent !== null && data.dailyTargetPercent !== undefined ? data.dailyTargetPercent : "";
+        document.getElementById("cfgChartOffset").value = data.offset ?? 0;
+      }));
+    }
+
+    auth.onAuthStateChanged(async (user) => {
+      clearListeners();
+
+      if (!user) {
+        document.getElementById("loginSection").style.display = "block";
+        document.getElementById("deniedSection").style.display = "none";
+        document.getElementById("panelSection").style.display = "none";
+        document.getElementById("btnLogout").style.display = "none";
+        document.getElementById("adminBadge").textContent = "Desconectado";
+        return;
+      }
+
+      document.getElementById("btnLogout").style.display = "inline-block";
+      document.getElementById("adminBadge").textContent = user.email;
+
+      const userSnap = await db.collection("users").doc(user.uid).get();
+      const role = userSnap.exists ? userSnap.data().role : "user";
+
+      if (role !== "admin") {
+        document.getElementById("loginSection").style.display = "none";
+        document.getElementById("deniedSection").style.display = "block";
+        document.getElementById("panelSection").style.display = "none";
+        return;
+      }
+
+      document.getElementById("loginSection").style.display = "none";
+      document.getElementById("deniedSection").style.display = "none";
+      document.getElementById("panelSection").style.display = "block";
+      startAdminListeners();
+    });
+  </script>
+</body>
+</html>
