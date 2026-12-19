@@ -3,205 +3,344 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FOREX META · Panel de Administración</title>
+  <title>FOREX META · Terminal Roja</title>
   <style>
     :root {
-      --bg: #090c12;
-      --card: #121722;
-      --card-2: #192030;
-      --accent: #00d084;
-      --warn: #f59e0b;
+      --bg: #070507;
+      --card: rgba(22, 10, 14, 0.92);
+      --card-2: rgba(34, 14, 20, 0.92);
+      --accent: #ff2a4b;
+      --accent-soft: #ff6b81;
+      --accent-glow: rgba(255, 42, 75, 0.28);
+      --warn: #ff8c42;
       --danger: #ef4444;
-      --info: #38bdf8;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --border: #242e42;
+      --text: #fff5f7;
+      --muted: #b3929a;
+      --border: rgba(255, 42, 75, 0.26);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
-    .container { max-width: 920px; margin: 0 auto; padding: 16px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(255, 42, 75, 0.16), transparent 55%),
+        linear-gradient(rgba(255, 42, 75, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 42, 75, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    .container { max-width: 540px; margin: 0 auto; padding: 16px; }
     header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 10px; padding: 12px 0 16px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0 16px; border-bottom: 1px solid var(--border);
     }
-    .brand { font-size: 1.3rem; font-weight: 800; color: var(--accent); letter-spacing: 0.5px; }
-    .brand small { color: var(--info); font-size: 0.78rem; font-weight: 700; margin-left: 6px; }
+    .brand {
+      font-size: 1.35rem; font-weight: 900; letter-spacing: 1.2px;
+      color: var(--accent); text-shadow: 0 0 14px var(--accent-glow);
+    }
+    .badge-role {
+      font-size: 0.72rem; padding: 4px 10px; border-radius: 999px;
+      background: var(--card-2); color: var(--muted); border: 1px solid var(--border);
+    }
+    .badge-active {
+      background: rgba(255, 42, 75, 0.16); color: var(--accent-soft);
+      border-color: var(--accent); font-weight: 700; box-shadow: 0 0 10px rgba(255, 42, 75, 0.2);
+    }
 
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-top: 14px; }
-    .card h3 { font-size: 0.98rem; margin-bottom: 12px; color: var(--text); }
+    .hero-banner {
+      margin-top: 14px;
+      background: linear-gradient(135deg, rgba(58, 12, 22, 0.92) 0%, rgba(18, 8, 12, 0.96) 100%);
+      border: 1px solid rgba(255, 42, 75, 0.45);
+      box-shadow: 0 8px 24px rgba(255, 42, 75, 0.12);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .welcome-trader {
+      font-size: 0.82rem; font-weight: 800; color: var(--accent-soft);
+      letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 5px;
+    }
+    .hero-banner p {
+      font-size: 0.96rem; font-weight: 700; color: #fff0f3;
+      line-height: 1.35; transition: opacity 0.25s ease;
+    }
+    .hero-banner span { display: block; font-size: 0.75rem; color: var(--muted); margin-top: 7px; }
 
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-top: 14px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+    .card h3 {
+      font-size: 0.95rem; margin-bottom: 10px; color: var(--text);
+      letter-spacing: 0.3px;
+    }
     input, select {
-      width: 100%; padding: 10px 12px; margin-bottom: 10px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 0.9rem;
+      width: 100%; padding: 11px 12px; margin-bottom: 10px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card-2);
+      color: var(--text); font-size: 0.92rem; outline: none;
     }
-    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
-
+    input:focus, select:focus {
+      border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 42, 75, 0.2);
+    }
     button {
-      padding: 9px 12px; border: none; border-radius: 10px; font-weight: 700;
-      font-size: 0.84rem; cursor: pointer; transition: opacity 0.18s;
+      width: 100%; padding: 11px; border: none; border-radius: 10px;
+      font-weight: 800; font-size: 0.9rem; cursor: pointer;
+      letter-spacing: 0.3px; transition: transform 0.12s ease, opacity 0.2s ease;
     }
-    button:active { opacity: 0.8; }
+    button:active { transform: scale(0.99); opacity: 0.85; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-full { width: 100%; padding: 11px; font-size: 0.92rem; }
-    .btn-primary { background: var(--accent); color: #051b11; }
-    .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-approve { background: rgba(0, 208, 132, 0.18); color: #34d399; border: 1px solid rgba(0, 208, 132, 0.45); }
-    .btn-reject { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.45); }
-    .btn-info { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); }
+    .btn-primary {
+      background: linear-gradient(135deg, #ff2a4b 0%, #c81432 100%);
+      color: #ffffff; box-shadow: 0 4px 16px rgba(255, 42, 75, 0.35);
+    }
+    .btn-secondary {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+    }
+    .btn-warn {
+      background: linear-gradient(135deg, #ff4d6d 0%, #b51734 100%);
+      color: #ffffff; box-shadow: 0 4px 14px rgba(255, 77, 109, 0.28);
+    }
+    .btn-sm { padding: 7px 10px; font-size: 0.78rem; width: auto; }
 
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 14px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
-    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
-    .stat-label { font-size: 0.75rem; color: var(--muted); }
-    .stat-val { font-size: 1.35rem; font-weight: 800; margin-top: 4px; color: var(--text); }
-    .stat-val.green { color: var(--accent); }
-    .stat-val.warn { color: var(--warn); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .stat-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px;
+    }
+    .stat-label {
+      font-size: 0.75rem; color: var(--muted);
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    }
+    .stat-value {
+      font-size: 1.35rem; font-weight: 800; margin-top: 6px;
+      color: var(--text); font-variant-numeric: tabular-nums;
+    }
+    .stat-value.crimson {
+      color: var(--accent-soft); text-shadow: 0 0 12px rgba(255, 42, 75, 0.3);
+    }
+    .lock-tag {
+      font-size: 0.68rem; background: rgba(255, 42, 75, 0.14);
+      border: 1px solid rgba(255, 42, 75, 0.25); padding: 2px 6px;
+      border-radius: 6px; color: var(--accent-soft); white-space: nowrap;
+    }
 
     .tabs { display: flex; gap: 6px; margin-top: 14px; overflow-x: auto; padding-bottom: 4px; }
     .tab-btn {
-      padding: 9px 14px; background: var(--card); color: var(--muted);
-      border: 1px solid var(--border); border-radius: 10px; white-space: nowrap;
+      flex: 1; padding: 9px 10px; background: var(--card); color: var(--muted);
+      border: 1px solid var(--border); border-radius: 10px; font-size: 0.78rem; white-space: nowrap;
     }
-    .tab-btn.active { background: var(--accent); color: #051b11; border-color: var(--accent); }
+    .tab-btn.active {
+      background: var(--accent); color: #ffffff;
+      border-color: var(--accent); box-shadow: 0 0 12px rgba(255, 42, 75, 0.35);
+    }
     .section { display: none; }
     .section.active { display: block; }
 
-    .item-list { display: flex; flex-direction: column; gap: 10px; }
-    .tx-card {
-      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px 14px; display: flex; flex-wrap: wrap; justify-content: space-between;
+    .plan-list { display: flex; flex-direction: column; gap: 10px; }
+    .plan-item {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px;
+    }
+    .plan-item.current {
+      border-color: var(--accent); background: rgba(255, 42, 75, 0.12);
+      box-shadow: 0 0 14px rgba(255, 42, 75, 0.16);
+    }
+    .plan-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .plan-name { font-size: 0.9rem; font-weight: 800; color: var(--text); }
+    .plan-roi { font-size: 0.85rem; font-weight: 800; color: var(--accent-soft); }
+    .plan-pill-active {
+      font-size: 0.68rem; padding: 2px 8px; border-radius: 999px;
+      background: rgba(255, 42, 75, 0.24); color: #ffffff; font-weight: 700;
+    }
+
+    .wallet-box {
+      background: #0b0608; border: 1px dashed var(--accent); border-radius: 10px;
+      padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem; word-break: break-all; margin: 8px 0; color: #ffd6de;
+    }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .muted { color: var(--muted); font-size: 0.8rem; }
+
+    .live-canvas-wrap {
+      background: #0a0608; border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; margin-top: 6px;
+    }
+    canvas#forexLiveCanvas { width: 100%; height: 220px; display: block; }
+
+    .filter-row { display: flex; gap: 6px; margin-bottom: 12px; }
+    .filter-pill {
+      padding: 6px 10px; border-radius: 999px; font-size: 0.75rem; width: auto;
+      background: var(--card-2); color: var(--muted); border: 1px solid var(--border);
+    }
+    .filter-pill.active {
+      background: rgba(255, 42, 75, 0.2); color: #ffffff; border-color: var(--accent);
+    }
+    .tx-list { display: flex; flex-direction: column; gap: 8px; }
+    .tx-item {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; display: flex; justify-content: space-between;
       align-items: center; gap: 10px;
     }
-    .tx-main { font-size: 0.88rem; font-weight: 700; }
-    .muted { color: var(--muted); font-size: 0.78rem; }
-    .mono { font-family: monospace; font-size: 0.78rem; word-break: break-all; }
-    .actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-
-    .pill {
-      display: inline-block; padding: 2px 8px; border-radius: 999px;
-      font-size: 0.7rem; font-weight: 700; margin-left: 6px;
+    .tx-title { font-size: 0.85rem; font-weight: 700; }
+    .tx-amount-in { color: var(--accent-soft); font-weight: 800; font-size: 0.9rem; text-align: right; }
+    .tx-amount-out { color: var(--warn); font-weight: 800; font-size: 0.9rem; text-align: right; }
+    .status-pill {
+      display: inline-block; margin-top: 4px; padding: 2px 8px;
+      border-radius: 999px; font-size: 0.7rem; font-weight: 700;
     }
-    .p-pending { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
-    .p-approved { background: rgba(0, 208, 132, 0.2); color: #34d399; }
-    .p-rejected { background: rgba(239, 68, 68, 0.2); color: #f87171; }
-
-    .preview-wrap {
-      background: #0b0f17; border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px; margin-top: 8px;
-    }
-    canvas#adminPreviewCanvas { width: 100%; height: 190px; display: block; }
+    .st-pending { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .st-approved { background: rgba(255, 42, 75, 0.2); color: #ff8fa3; }
+    .st-rejected { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
 
     .toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: #1f2937; color: #fff; padding: 10px 16px; border-radius: 10px;
-      border: 1px solid var(--accent); font-size: 0.85rem; z-index: 999; display: none;
+      background: #1b0b10; color: #fff; padding: 10px 16px; border-radius: 10px;
+      border: 1px solid var(--accent); box-shadow: 0 6px 20px rgba(255, 42, 75, 0.3);
+      font-size: 0.85rem; z-index: 999; display: none;
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <div class="brand">FOREX META <small>ADMIN</small></div>
+      <div class="brand">FOREX META</div>
       <div style="display:flex; gap:8px; align-items:center;">
-        <span id="adminBadge" class="muted">No conectado</span>
-        <button id="btnLogout" class="btn-secondary" style="display:none;" onclick="logoutAdmin()">Salir</button>
+        <span id="userBadge" class="badge-role">Invitado</span>
+        <button id="btnLogout" class="btn-secondary btn-sm" style="display:none;" onclick="logoutUser()">Salir</button>
       </div>
     </header>
 
-    <div id="loginBox" class="card" style="max-width:420px; margin:24px auto;">
-      <h3>Acceso Administrador</h3>
-      <input type="email" id="adminEmail" placeholder="Correo del administrador" />
-      <input type="password" id="adminPass" placeholder="Contraseña" />
-      <button class="btn-primary btn-full" onclick="loginAdmin()">Iniciar Sesión</button>
-      <p class="muted" style="margin-top:10px;">
-        Asegúrate de tener <code>role: "admin"</code> en tu documento dentro de <code>users/{uid}</code> y reglas de Firestore acordes.
+    <div class="hero-banner">
+      <div class="welcome-trader" id="welcomeTraderBanner">Bienvenido Trader</div>
+      <p id="rotatingAdText">La consistencia vence a la improvisación: cada paso bien ejecutado suma en el largo plazo.</p>
+      <span id="planSummaryBanner">Planes: &lt;$150 (10%/30h) · $150–$250 (15%/24h) · $250–$499 (25%/24h) · $500+ (30%/24h) · Ret. mín. 100 USDT</span>
+    </div>
+
+    <div id="authSection" class="card">
+      <h3 id="authTitle">Iniciar Sesión</h3>
+      <input type="text" id="authNameInput" placeholder="Tu nombre de trader (opcional)" style="display:none;" />
+      <input type="email" id="authEmail" placeholder="Correo electrónico" />
+      <input type="password" id="authPass" placeholder="Contraseña" />
+      <input type="text" id="authRefInput" placeholder="Código de referido (opcional)" style="display:none;" />
+      <button class="btn-primary" id="btnAuthSubmit" onclick="handleAuth()">Entrar</button>
+      <p class="muted" style="margin-top:10px; text-align:center;">
+        <span id="toggleAuthText">¿No tienes cuenta?</span>
+        <a href="#" style="color:var(--accent-soft); font-weight:700;" onclick="toggleAuthMode(event)">Crear cuenta</a>
       </p>
     </div>
 
-    <div id="adminPanel" style="display:none;">
-      <div class="grid-4">
+    <div id="appSection" style="display:none;">
+      <div class="grid-2">
         <div class="stat-box">
-          <div class="stat-label">Depósitos Pendientes</div>
-          <div class="stat-val warn" id="statPendingDep">0</div>
+          <div class="stat-label">
+            <span>Saldo Inversión</span>
+            <span class="lock-tag">Bloqueado</span>
+          </div>
+          <div class="stat-value" id="displayInvested">$0.00</div>
+          <div class="muted" id="planTierLabel" style="margin-top:4px;">Plan: 10% cada 30h</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Retiros Pendientes</div>
-          <div class="stat-val warn" id="statPendingWit">0</div>
+          <div class="stat-label">
+            <span>Generado Diario</span>
+            <span class="lock-tag" id="rateBadgeTag">10%/30h</span>
+          </div>
+          <div class="stat-value crimson" id="displayDaily">$0.00</div>
+          <div class="muted" id="nextTenMinLabel" style="margin-top:4px;">Próximo abono 10m: --:--</div>
         </div>
-        <div class="stat-box">
-          <div class="stat-label">Usuarios Registrados</div>
-          <div class="stat-val" id="statUsersCount">0</div>
+      </div>
+
+      <div class="card" style="padding:12px 16px; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div class="muted">Comisión por Referidos (2%)</div>
+          <div style="font-size:1.1rem; font-weight:800; color:var(--accent-soft);" id="displayRefBonus">$0.00</div>
         </div>
-        <div class="stat-box">
-          <div class="stat-label">Inversión Total Activa</div>
-          <div class="stat-val green" id="statTotalInvested">$0.00</div>
+        <div style="text-align:right;">
+          <div class="muted">Tu Código</div>
+          <div style="font-weight:800; letter-spacing:1px;" id="displayMyRefCode">---</div>
         </div>
       </div>
 
       <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('secDeposits', this)">Depósitos</button>
-        <button class="tab-btn" onclick="switchTab('secWithdrawals', this)">Retiros</button>
-        <button class="tab-btn" onclick="switchTab('secUsers', this)">Usuarios y Saldos</button>
-        <button class="tab-btn" onclick="switchTab('secChartSettings', this)">Gráfica y Wallet</button>
+        <button class="tab-btn active" onclick="switchTab('tabChart', this)">Gráfica</button>
+        <button class="tab-btn" onclick="switchTab('tabPlans', this)">Planes</button>
+        <button class="tab-btn" onclick="switchTab('tabDeposit', this)">Depositar</button>
+        <button class="tab-btn" onclick="switchTab('tabWithdraw', this)">Retirar</button>
+        <button class="tab-btn" onclick="switchTab('tabMovements', this)">Movimientos</button>
+        <button class="tab-btn" onclick="switchTab('tabReferral', this)">Referidos</button>
       </div>
 
-      <div id="secDeposits" class="section active card">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
-          <h3>Gestión de Depósitos</h3>
-          <select id="filterDepositStatus" style="width:auto; margin:0;" onchange="renderDeposits()">
-            <option value="all">Todos</option>
-            <option value="pending" selected>Pendientes</option>
-            <option value="approved">Aprobados</option>
-            <option value="rejected">Rechazados</option>
-          </select>
+      <div id="tabChart" class="section active card">
+        <div class="row-between" style="margin-bottom:8px;">
+          <h3>Gráfica en Vivo (Bolsa de Valores)</h3>
+          <span id="marketTrendBadge" class="badge-role badge-active">Mercado: +10.00%</span>
         </div>
-        <div id="depositsList" class="item-list"><p class="muted">Cargando depósitos...</p></div>
-      </div>
-
-      <div id="secWithdrawals" class="section card">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
-          <h3>Gestión de Retiros</h3>
-          <select id="filterWithdrawStatus" style="width:auto; margin:0;" onchange="renderWithdrawals()">
-            <option value="all">Todos</option>
-            <option value="pending" selected>Pendientes</option>
-            <option value="approved">Aprobados</option>
-            <option value="rejected">Rechazados</option>
-          </select>
+        <div class="live-canvas-wrap">
+          <canvas id="forexLiveCanvas" width="520" height="220"></canvas>
         </div>
-        <div id="withdrawalsList" class="item-list"><p class="muted">Cargando retiros...</p></div>
+        <p class="muted" style="margin-top:10px;">
+          Esta gráfica se basa en la bolsa de valores del mercado, moviéndose de forma continua en tiempo real con subidas y bajadas naturales.
+        </p>
       </div>
 
-      <div id="secUsers" class="section card">
-        <h3>Usuarios y Modificación de Saldos</h3>
-        <input type="text" id="searchUserInput" placeholder="Buscar usuario por correo o nombre..." oninput="renderUsers()" />
-        <div id="usersList" class="item-list"><p class="muted">Cargando usuarios...</p></div>
-      </div>
-
-      <div id="secChartSettings" class="section card">
-        <h3>Control de Gráfica en Vivo y Wallet Oficial</h3>
-        <div class="grid-2">
-          <div>
-            <label for="cfgPercent">Porcentaje de tendencia / meta (%)</label>
-            <input type="number" id="cfgPercent" step="0.1" placeholder="Ej. 15 o -5" oninput="syncPreviewFromInputs()" />
-
-            <label for="cfgOffset">Ajuste / Desplazamiento de curva ($)</label>
-            <input type="number" id="cfgOffset" step="1" placeholder="Ej. 0" oninput="syncPreviewFromInputs()" />
-
-            <label for="cfgWallet">Wallet Oficial de Depósito (USDT)</label>
-            <input type="text" id="cfgWallet" placeholder="Dirección USDT TRC20 / BEP20" />
-
-            <button class="btn-primary btn-full" onclick="saveGlobalSettings()">Guardar Cambios en Vivo</button>
-          </div>
-          <div>
-            <label>Vista previa en movimiento</label>
-            <div class="preview-wrap">
-              <canvas id="adminPreviewCanvas" width="420" height="190"></canvas>
-            </div>
-            <p class="muted" style="margin-top:6px;">
-              Al guardar, <code>settings/global</code> se actualiza al instante para todos los usuarios conectados.
-            </p>
+      <div id="tabPlans" class="section card">
+        <h3>Cómo Funcionan los Planes</h3>
+        <p class="muted" style="margin-bottom:12px;">
+          Tu rendimiento se calcula automáticamente cada <strong>10 minutos</strong> según tu <strong>Saldo Inversión</strong> activo:
+        </p>
+        <div id="plansCatalogList" class="plan-list"></div>
+        <div class="card" style="background:var(--card-2); margin-top:12px; padding:12px;">
+          <div class="muted" style="line-height:1.5;">
+            · <strong>Depósito mínimo:</strong> 50 USDT<br/>
+            · <strong>Retiro mínimo:</strong> 100 USDT (1 retiro cada 24 horas)<br/>
+            · <strong>Referidos:</strong> 2% de comisión por referidos
           </div>
         </div>
+      </div>
+
+      <div id="tabDeposit" class="section card">
+        <h3>Depositar USDT (Red TRC20 / BEP20)</h3>
+        <p class="muted">Depósito mínimo: <strong>50 USDT</strong>. Envía a la wallet oficial y reporta tu depósito:</p>
+        <div class="wallet-box" id="depositWalletDisplay">Cargando wallet oficial...</div>
+        <button class="btn-secondary" style="margin-bottom:12px;" onclick="copyText('depositWalletDisplay')">Copiar Wallet de Depósito</button>
+
+        <input type="number" id="depositAmount" placeholder="Monto enviado en USDT (mín. 50)" min="50" step="any" />
+        <input type="text" id="depositTxHash" placeholder="Hash / ID de transacción o últimos dígitos" />
+        <button class="btn-primary" onclick="submitDeposit()">Notificar Depósito (Mín. 50 USDT)</button>
+      </div>
+
+      <div id="tabWithdraw" class="section card">
+        <h3>Solicitar Retiro de Ganancias</h3>
+        <p class="muted" style="margin-bottom:6px;">
+          Disponible para retiro (Generado + Referidos): <strong id="availableWithdraw" style="color:var(--accent-soft);">$0.00</strong>
+        </p>
+        <p class="muted" id="withdrawRulesHint" style="margin-bottom:10px;">
+          Mínimo de retiro: <strong>100 USDT</strong> · Frecuencia: <strong>1 retiro cada 24 horas</strong>
+        </p>
+        <input type="number" id="withdrawAmount" placeholder="Monto a retirar en USDT (mín. 100)" min="100" step="any" />
+        <input type="text" id="withdrawWallet" placeholder="Tu dirección de Wallet USDT para recibir el pago" />
+        <button class="btn-warn" id="btnSubmitWithdraw" onclick="submitWithdraw()">Enviar Solicitud de Retiro</button>
+      </div>
+
+      <div id="tabMovements" class="section card">
+        <h3>Movimientos de la Cuenta</h3>
+        <p class="muted" style="margin-bottom:10px;">
+          Consulta tus depósitos, retiros, entradas, salidas y el estado de cada operación.
+        </p>
+        <div class="filter-row">
+          <button class="filter-pill active" onclick="setMovementFilter('all', this)">Todos</button>
+          <button class="filter-pill" onclick="setMovementFilter('deposit', this)">Depósitos</button>
+          <button class="filter-pill" onclick="setMovementFilter('withdraw', this)">Retiros</button>
+        </div>
+        <div id="movementsList" class="tx-list">
+          <p class="muted">Cargando movimientos...</p>
+        </div>
+      </div>
+
+      <div id="tabReferral" class="section card">
+        <h3>Programa de Referidos (2%)</h3>
+        <p class="muted">Comparte tu código. Ganas el <strong>2%</strong> de las ganancias generadas por cada persona que se registre con tu código.</p>
+        <div class="wallet-box" id="refCodeBox">---</div>
+        <button class="btn-secondary" onclick="copyText('refCodeBox')">Copiar Mi Código de Referido</button>
       </div>
     </div>
   </div>
@@ -226,389 +365,705 @@
     const auth = firebase.auth();
     const db = firebase.firestore();
 
-    let depositsAll = [];
-    let withdrawalsAll = [];
-    let usersAll = [];
-    let unsubs = [];
-    let previewPct = 15;
-    let previewOffset = 0;
+    const TEN_MINUTES_MS = 10 * 60 * 1000;
+    const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+    const MIN_DEPOSIT_USDT = 50;
+    const MIN_WITHDRAW_USDT = 100;
+
+    const TRADING_ADS = [
+      "La consistencia vence a la improvisación: cada paso bien ejecutado suma en el largo plazo.",
+      "Operar con método y calma convierte la volatilidad en una oportunidad estructurada.",
+      "El verdadero crecimiento en el trading nace de la paciencia, el control y la repetición disciplinada.",
+      "Menos emociones, más estructura: opera con reglas claras y métricas visibles.",
+      "Pequeños avances constantes construyen resultados sólidos día tras día.",
+      "El capital crece cuando se protege primero y se proyecta con inteligencia."
+    ];
+    let adIndex = 0;
+
+    const INVESTMENT_PLANS = [
+      {
+        id: "tier_starter",
+        name: "Plan Inicial (<$150)",
+        rangeText: "Saldo menor a $150.00",
+        roiText: "10% en 30h",
+        detailText: "180 abonos de 10 min · 10% repartido cada 30 horas",
+        targetPercent: 10,
+        cycleHours: 30,
+        intervalsPerCycle: 30 * 6,
+        matches: (amt) => amt < 150
+      },
+      {
+        id: "tier_silver",
+        name: "Plan Plata ($150–$250)",
+        rangeText: "Saldo de $150.00 a $250.00",
+        roiText: "15% en 24h",
+        detailText: "144 abonos de 10 min · 15% repartido cada 24 horas",
+        targetPercent: 15,
+        cycleHours: 24,
+        intervalsPerCycle: 24 * 6,
+        matches: (amt) => amt >= 150 && amt <= 250
+      },
+      {
+        id: "tier_gold",
+        name: "Plan Oro ($250–$499.99)",
+        rangeText: "Saldo mayor a $250.00 hasta $499.99",
+        roiText: "25% en 24h",
+        detailText: "144 abonos de 10 min · 25% repartido cada 24 horas",
+        targetPercent: 25,
+        cycleHours: 24,
+        intervalsPerCycle: 24 * 6,
+        matches: (amt) => amt > 250 && amt < 500
+      },
+      {
+        id: "tier_vip",
+        name: "Plan VIP ($500+)",
+        rangeText: "Saldo de $500.00 o más",
+        roiText: "30% en 24h",
+        detailText: "144 abonos de 10 min · 30% repartido cada 24 horas",
+        targetPercent: 30,
+        cycleHours: 24,
+        intervalsPerCycle: 24 * 6,
+        matches: (amt) => amt >= 500
+      }
+    ];
+
+    let isRegisterMode = false;
+    let currentUserData = null;
+    let chartSettings = { dailyTargetPercent: null, offset: 0 };
+    let depositsCache = [];
+    let withdrawalsCache = [];
+    let movementFilter = "all";
+    let unsubUser = null;
+    let unsubSettings = null;
+    let unsubDeposits = null;
+    let unsubWithdrawals = null;
+    let syncInFlight = false;
+
+    function getInvestmentPlan(invested) {
+      const amt = Number(invested || 0);
+      return INVESTMENT_PLANS.find(p => p.matches(amt)) || INVESTMENT_PLANS[0];
+    }
+
+    function renderPlansCatalog(invested) {
+      const box = document.getElementById("plansCatalogList");
+      if (!box) return;
+      const amt = Number(invested || 0);
+      const activePlan = getInvestmentPlan(amt);
+
+      box.innerHTML = INVESTMENT_PLANS.map(p => {
+        const isCurrent = p.id === activePlan.id;
+        return `
+          <div class="plan-item ${isCurrent ? "current" : ""}">
+            <div class="plan-header">
+              <span class="plan-name">${p.name}</span>
+              <div>
+                <span class="plan-roi">${p.roiText}</span>
+                ${isCurrent ? `<span class="plan-pill-active" style="margin-left:6px;">Activo</span>` : ""}
+              </div>
+            </div>
+            <div class="muted" style="margin-top:4px;">${p.rangeText} · ${p.detailText}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updatePlanUI(invested) {
+      const plan = getInvestmentPlan(invested);
+      const tierEl = document.getElementById("planTierLabel");
+      const badgeEl = document.getElementById("rateBadgeTag");
+      if (tierEl) tierEl.textContent = `${plan.name} (${plan.roiText})`;
+      if (badgeEl) badgeEl.textContent = plan.roiText;
+      renderPlansCatalog(invested);
+    }
+
+    function rotateTradingAd() {
+      const el = document.getElementById("rotatingAdText");
+      if (!el) return;
+      el.style.opacity = "0";
+      setTimeout(() => {
+        adIndex = (adIndex + 1) % TRADING_ADS.length;
+        el.textContent = TRADING_ADS[adIndex];
+        el.style.opacity = "1";
+      }, 220);
+    }
+
+    setInterval(rotateTradingAd, 10000);
+
+    function getTraderDisplayName(user, data) {
+      const fromDoc = (data?.name || data?.traderName || "").trim();
+      if (fromDoc) return fromDoc;
+      const fromAuth = (user?.displayName || "").trim();
+      if (fromAuth) return fromAuth;
+      const emailPart = (user?.email || "").split("@")[0] || "Trader";
+      return emailPart.charAt(0).toUpperCase() + emailPart.slice(1);
+    }
+
+    function updateWelcomeBanner(user, data) {
+      const banner = document.getElementById("welcomeTraderBanner");
+      if (!banner) return;
+      if (!user) {
+        banner.textContent = "Bienvenido Trader";
+        return;
+      }
+      const name = getTraderDisplayName(user, data);
+      banner.textContent = `Bienvenido Trader, ${name}`;
+    }
 
     function showToast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.style.display = "block";
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => { t.style.display = "none"; }, 3400);
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => { t.style.display = "none"; }, 3400);
     }
 
-    function switchTab(id, btn) {
-      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById(id).classList.add("active");
-      btn.classList.add("active");
+    function toggleAuthMode(e) {
+      e.preventDefault();
+      isRegisterMode = !isRegisterMode;
+      document.getElementById("authTitle").textContent = isRegisterMode ? "Crear Cuenta en FOREX META" : "Iniciar Sesión";
+      document.getElementById("btnAuthSubmit").textContent = isRegisterMode ? "Registrarme" : "Entrar";
+      document.getElementById("authNameInput").style.display = isRegisterMode ? "block" : "none";
+      document.getElementById("authRefInput").style.display = isRegisterMode ? "block" : "none";
+      document.getElementById("toggleAuthText").textContent = isRegisterMode ? "¿Ya tienes cuenta?" : "¿No tienes cuenta?";
+      e.target.textContent = isRegisterMode ? "Iniciar sesión" : "Crear cuenta";
     }
 
-    async function loginAdmin() {
-      const email = document.getElementById("adminEmail").value.trim();
-      const pass = document.getElementById("adminPass").value.trim();
-      if (!email || !pass) return showToast("Ingresa correo y contraseña");
+    async function handleAuth() {
+      const traderName = document.getElementById("authNameInput").value.trim();
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPass").value.trim();
+      const refCodeUsed = document.getElementById("authRefInput").value.trim().toUpperCase();
+      if (!email || !pass) return showToast("Completa correo y contraseña");
+
       try {
-        await auth.signInWithEmailAndPassword(email, pass);
+        if (isRegisterMode) {
+          const cred = await auth.createUserWithEmailAndPassword(email, pass);
+          const fallbackName = email.split("@")[0];
+          const finalName = traderName || (fallbackName.charAt(0).toUpperCase() + fallbackName.slice(1));
+          if (traderName) {
+            await cred.user.updateProfile({ displayName: traderName });
+          }
+          const myCode = "FM-" + cred.user.uid.slice(0, 6).toUpperCase();
+          await db.collection("users").doc(cred.user.uid).set({
+            name: finalName,
+            email: email.toLowerCase(),
+            investedBalance: 0,
+            dailyBalance: 0,
+            referralBonus: 0,
+            referralCode: myCode,
+            referredBy: refCodeUsed || null,
+            lastProfitTickAt: firebase.firestore.FieldValue.serverTimestamp(),
+            lastWithdrawalAt: null,
+            role: "user",
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          showToast("Cuenta creada correctamente");
+        } else {
+          await auth.signInWithEmailAndPassword(email, pass);
+        }
       } catch (err) {
-        showToast("Error al entrar: " + err.message);
+        showToast("Error: " + err.message);
       }
     }
 
-    function logoutAdmin() {
+    function logoutUser() {
       auth.signOut();
     }
 
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyText(elementId) {
+      const txt = document.getElementById(elementId).textContent;
+      navigator.clipboard.writeText(txt);
+      showToast("Copiado al portapapeles");
+    }
+
     function toMillis(ts) {
-      if (!ts) return 0;
+      if (!ts) return null;
       if (typeof ts.toMillis === "function") return ts.toMillis();
       if (ts instanceof Date) return ts.getTime();
       if (typeof ts === "number") return ts;
-      return 0;
+      return null;
     }
 
-    function fmtDate(ts) {
-      const ms = toMillis(ts);
-      if (!ms) return "Reciente";
-      return new Date(ms).toLocaleString("es-VE", {
-        day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"
-      });
+    function getTenMinuteGain(invested) {
+      const plan = getInvestmentPlan(invested);
+      return Number(invested || 0) * ((plan.targetPercent / 100) / plan.intervalsPerCycle);
     }
 
-    function statusPill(st) {
-      const s = (st || "pending").toLowerCase();
-      if (s === "approved" || s === "aprobado") return `<span class="pill p-approved">Aprobado</span>`;
-      if (s === "rejected" || s === "rechazado") return `<span class="pill p-rejected">Rechazado</span>`;
-      return `<span class="pill p-pending">Pendiente</span>`;
-    }
+    async function syncTenMinuteProfit(user, data) {
+      if (!user || !data || syncInFlight) return;
+      const invested = Number(data.investedBalance || 0);
+      const nowMs = Date.now();
+      let lastTickMs = toMillis(data.lastProfitTickAt);
 
-    function updateStats() {
-      const pendDep = depositsAll.filter(d => (d.status || "pending") === "pending").length;
-      const pendWit = withdrawalsAll.filter(w => (w.status || "pending") === "pending").length;
-      const totalInv = usersAll.reduce((acc, u) => acc + Number(u.investedBalance || 0), 0);
-
-      document.getElementById("statPendingDep").textContent = pendDep;
-      document.getElementById("statPendingWit").textContent = pendWit;
-      document.getElementById("statUsersCount").textContent = usersAll.length;
-      document.getElementById("statTotalInvested").textContent = "$" + totalInv.toFixed(2);
-    }
-
-    async function handleDepositDecision(depId, decision) {
-      const dep = depositsAll.find(d => d.id === depId);
-      if (!dep) return;
-      if (dep.status === "approved" && decision === "approved") {
-        return showToast("Este depósito ya fue aprobado");
-      }
-
-      const amount = Number(dep.amount || 0);
-      const userRef = db.collection("users").doc(dep.uid);
-
-      await db.collection("deposits").doc(depId).update({
-        status: decision,
-        reviewedAt: firebase.firestore.FieldValue.serverTimestamp()
-      });
-
-      if (decision === "approved" && dep.status !== "approved") {
-        await userRef.set({
-          investedBalance: firebase.firestore.FieldValue.increment(amount),
+      if (!lastTickMs) {
+        await db.collection("users").doc(user.uid).update({
           lastProfitTickAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
+        });
+        return;
+      }
 
-        const uSnap = await userRef.get();
-        const uData = uSnap.data() || {};
-        if (uData.referredBy) {
-          const refQuery = await db.collection("users")
-            .where("referralCode", "==", String(uData.referredBy).toUpperCase())
-            .limit(1).get();
-          if (!refQuery.empty) {
-            const refDoc = refQuery.docs[0];
-            const bonus = Number((amount * 0.02).toFixed(4));
-            if (bonus > 0) {
-              await refDoc.ref.update({
-                referralBonus: firebase.firestore.FieldValue.increment(bonus)
-              });
-            }
-          }
+      if (invested <= 0) {
+        if (nowMs - lastTickMs >= TEN_MINUTES_MS) {
+          await db.collection("users").doc(user.uid).update({
+            lastProfitTickAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
         }
-        showToast(`Depósito de $${amount.toFixed(2)} aprobado y sumado a inversión`);
-      } else if (decision === "rejected") {
-        showToast("Depósito marcado como rechazado");
+        return;
+      }
+
+      const intervalsElapsed = Math.floor((nowMs - lastTickMs) / TEN_MINUTES_MS);
+      if (intervalsElapsed <= 0) return;
+
+      syncInFlight = true;
+      try {
+        const gainPerTenMin = getTenMinuteGain(invested);
+        const totalGainToAdd = Number((gainPerTenMin * intervalsElapsed).toFixed(4));
+        const newLastTickMs = lastTickMs + intervalsElapsed * TEN_MINUTES_MS;
+
+        await db.collection("users").doc(user.uid).update({
+          dailyBalance: firebase.firestore.FieldValue.increment(totalGainToAdd),
+          lastProfitTickAt: firebase.firestore.Timestamp.fromMillis(newLastTickMs)
+        });
+      } finally {
+        syncInFlight = false;
       }
     }
 
-    async function handleWithdrawDecision(witId, decision) {
-      const wit = withdrawalsAll.find(w => w.id === witId);
-      if (!wit) return;
-      if (wit.status === decision) return showToast("El retiro ya tiene ese estado");
+    function getWithdrawCooldownRemainingMs(data) {
+      let lastMs = toMillis(data?.lastWithdrawalAt);
+      if (!lastMs && Array.isArray(withdrawalsCache) && withdrawalsCache.length > 0) {
+        const latestTx = withdrawalsCache
+          .filter(w => w.status !== "rejected")
+          .map(w => toMillis(w.createdAt))
+          .filter(Boolean)
+          .sort((a, b) => b - a)[0];
+        if (latestTx) lastMs = latestTx;
+      }
+      if (!lastMs) return 0;
+      const elapsed = Date.now() - lastMs;
+      return Math.max(0, TWENTY_FOUR_HOURS_MS - elapsed);
+    }
 
-      const amount = Number(wit.amount || 0);
-      const userRef = db.collection("users").doc(wit.uid);
+    function formatDuration(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+      const s = String(totalSec % 60).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
 
-      await db.collection("withdrawals").doc(witId).update({
-        status: decision,
-        reviewedAt: firebase.firestore.FieldValue.serverTimestamp()
-      });
+    function updateLiveCountersAndButtons() {
+      if (!currentUserData) return;
+      const nowMs = Date.now();
+      const lastTickMs = toMillis(currentUserData.lastProfitTickAt);
+      const nextEl = document.getElementById("nextTenMinLabel");
 
-      if (decision === "rejected" && wit.status === "pending" && amount > 0) {
-        await userRef.set({
-          dailyBalance: firebase.firestore.FieldValue.increment(amount)
-        }, { merge: true });
-        showToast(`Retiro rechazado y $${amount.toFixed(2)} devueltos al usuario`);
+      if (lastTickMs) {
+        const remTen = TEN_MINUTES_MS - ((nowMs - lastTickMs) % TEN_MINUTES_MS);
+        const mins = String(Math.floor(remTen / 60000)).padStart(2, "0");
+        const secs = String(Math.floor((remTen % 60000) / 1000)).padStart(2, "0");
+        nextEl.textContent = `Próximo abono 10m: ${mins}:${secs}`;
+      }
+
+      const daily = Number(currentUserData.dailyBalance || 0);
+      const refB = Number(currentUserData.referralBonus || 0);
+      const available = daily + refB;
+      const rem24h = getWithdrawCooldownRemainingMs(currentUserData);
+      const btnWithdraw = document.getElementById("btnSubmitWithdraw");
+      const hintEl = document.getElementById("withdrawRulesHint");
+
+      if (rem24h > 0) {
+        btnWithdraw.disabled = true;
+        btnWithdraw.textContent = `Disponible en ${formatDuration(rem24h)}`;
+        hintEl.innerHTML = `Mínimo: <strong>${MIN_WITHDRAW_USDT} USDT</strong> · Próximo retiro en <strong>${formatDuration(rem24h)}</strong>`;
+      } else if (available < MIN_WITHDRAW_USDT) {
+        btnWithdraw.disabled = false;
+        btnWithdraw.textContent = `Mínimo ${MIN_WITHDRAW_USDT} USDT para Retirar`;
+        hintEl.innerHTML = `Mínimo: <strong>${MIN_WITHDRAW_USDT} USDT</strong> acumulados · Te faltan <strong>$${(MIN_WITHDRAW_USDT - available).toFixed(2)}</strong>`;
       } else {
-        showToast(decision === "approved" ? "Retiro aprobado" : "Retiro rechazado");
+        btnWithdraw.disabled = false;
+        btnWithdraw.textContent = "Enviar Solicitud de Retiro";
+        hintEl.innerHTML = `Mínimo: <strong>${MIN_WITHDRAW_USDT} USDT</strong> · <strong>1 retiro cada 24 horas</strong> habilitado`;
       }
     }
 
-    function renderDeposits() {
-      const filter = document.getElementById("filterDepositStatus").value;
-      const box = document.getElementById("depositsList");
-      const rows = depositsAll
-        .filter(d => filter === "all" || (d.status || "pending") === filter)
-        .sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
-
-      if (!rows.length) {
-        box.innerHTML = `<p class="muted">No hay depósitos en este filtro.</p>`;
-        return;
-      }
-
-      box.innerHTML = rows.map(d => {
-        const isPending = (d.status || "pending") === "pending";
-        return `
-          <div class="tx-card">
-            <div>
-              <div class="tx-main">${d.email || d.uid} · <span style="color:var(--accent);">$${Number(d.amount || 0).toFixed(2)}</span> ${statusPill(d.status)}</div>
-              <div class="muted">${fmtDate(d.createdAt)} · TX: <span class="mono">${d.txHash || "N/A"}</span></div>
-            </div>
-            <div class="actions">
-              <button class="btn-approve" ${!isPending ? "disabled" : ""} onclick="handleDepositDecision('${d.id}', 'approved')">Aprobar</button>
-              <button class="btn-reject" ${!isPending ? "disabled" : ""} onclick="handleDepositDecision('${d.id}', 'rejected')">Rechazar</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderWithdrawals() {
-      const filter = document.getElementById("filterWithdrawStatus").value;
-      const box = document.getElementById("withdrawalsList");
-      const rows = withdrawalsAll
-        .filter(w => filter === "all" || (w.status || "pending") === filter)
-        .sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
-
-      if (!rows.length) {
-        box.innerHTML = `<p class="muted">No hay retiros en este filtro.</p>`;
-        return;
-      }
-
-      box.innerHTML = rows.map(w => {
-        const isPending = (w.status || "pending") === "pending";
-        return `
-          <div class="tx-card">
-            <div>
-              <div class="tx-main">${w.email || w.uid} · <span style="color:var(--warn);">$${Number(w.amount || 0).toFixed(2)}</span> ${statusPill(w.status)}</div>
-              <div class="muted">${fmtDate(w.createdAt)} · Wallet: <span class="mono">${w.wallet || "N/A"}</span></div>
-            </div>
-            <div class="actions">
-              <button class="btn-approve" ${!isPending ? "disabled" : ""} onclick="handleWithdrawDecision('${w.id}', 'approved')">Aprobar</button>
-              <button class="btn-reject" ${!isPending ? "disabled" : ""} onclick="handleWithdrawDecision('${w.id}', 'rejected')">Rechazar</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    async function saveUserBalances(uid) {
-      const inv = parseFloat(document.getElementById(`inv_${uid}`).value);
-      const daily = parseFloat(document.getElementById(`daily_${uid}`).value);
-      const refB = parseFloat(document.getElementById(`ref_${uid}`).value);
-
-      if ([inv, daily, refB].some(n => Number.isNaN(n) || n < 0)) {
-        return showToast("Ingresa saldos válidos (0 o mayor)");
-      }
-
-      await db.collection("users").doc(uid).update({
-        investedBalance: inv,
-        dailyBalance: daily,
-        referralBonus: refB
-      });
-      showToast("Saldos del usuario actualizados");
-    }
-
-    function renderUsers() {
-      const q = (document.getElementById("searchUserInput").value || "").trim().toLowerCase();
-      const box = document.getElementById("usersList");
-      const filtered = usersAll.filter(u => {
-        const em = (u.email || "").toLowerCase();
-        const nm = (u.name || "").toLowerCase();
-        return !q || em.includes(q) || nm.includes(q);
-      });
-
-      if (!filtered.length) {
-        box.innerHTML = `<p class="muted">No se encontraron usuarios.</p>`;
-        return;
-      }
-
-      box.innerHTML = filtered.map(u => {
-        const inv = Number(u.investedBalance || 0).toFixed(2);
-        const daily = Number(u.dailyBalance || 0).toFixed(2);
-        const refB = Number(u.referralBonus || 0).toFixed(2);
-        return `
-          <div class="tx-card" style="align-items:flex-start;">
-            <div style="flex:1; min-width:220px;">
-              <div class="tx-main">${u.name || "Trader"} <span class="muted">(${u.email || u.id})</span></div>
-              <div class="muted" style="margin-top:4px;">
-                Inversión: <strong>$${inv}</strong> · Generado: <strong style="color:var(--accent);">$${daily}</strong> · Referidos: <strong>$${refB}</strong>
-              </div>
-              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px;">
-                <div>
-                  <label>Inversión ($)</label>
-                  <input type="number" step="0.01" id="inv_${u.id}" value="${inv}" style="margin:0;" />
-                </div>
-                <div>
-                  <label>Generado ($)</label>
-                  <input type="number" step="0.01" id="daily_${u.id}" value="${daily}" style="margin:0;" />
-                </div>
-                <div>
-                  <label>Referidos ($)</label>
-                  <input type="number" step="0.01" id="ref_${u.id}" value="${refB}" style="margin:0;" />
-                </div>
-              </div>
-            </div>
-            <div class="actions" style="align-self:center;">
-              <button class="btn-info" onclick="saveUserBalances('${u.id}')">Guardar Saldos</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function syncPreviewFromInputs() {
-      const p = parseFloat(document.getElementById("cfgPercent").value);
-      const o = parseFloat(document.getElementById("cfgOffset").value);
-      if (!Number.isNaN(p)) previewPct = p;
-      if (!Number.isNaN(o)) previewOffset = o;
-    }
-
-    async function saveGlobalSettings() {
-      const pct = parseFloat(document.getElementById("cfgPercent").value);
-      const off = parseFloat(document.getElementById("cfgOffset").value);
-      const wallet = document.getElementById("cfgWallet").value.trim();
-
-      await db.collection("settings").doc("global").set({
-        dailyTargetPercent: Number.isNaN(pct) ? 15 : pct,
-        offset: Number.isNaN(off) ? 0 : off,
-        depositWallet: wallet,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true });
-
-      showToast("Configuración de gráfica y wallet guardada");
-    }
-
-    (function initPreviewChart() {
-      const canvas = document.getElementById("adminPreviewCanvas");
+    (function initLiveMovingChart() {
+      const canvas = document.getElementById("forexLiveCanvas");
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
-      const pts = Array.from({ length: 32 }, (_, i) => 100 + Math.sin(i * 0.4) * 2);
 
-      setInterval(() => {
-        const last = pts[pts.length - 1];
-        const bias = (previewPct / 100) * 1.2;
-        const swing = (Math.random() - 0.48) * (1.2 + Math.abs(previewPct) * 0.08);
-        const target = 100 + previewOffset * 0.25 + previewPct * 0.4;
-        const next = Math.max(1, last + bias + swing + (target - last) * 0.05);
-        pts.push(next);
-        if (pts.length > 32) pts.shift();
+      const maxPoints = 40;
+      let points = [];
+      let currentValue = 100;
 
-        const w = canvas.width;
-        const h = canvas.height;
-        ctx.clearRect(0, 0, w, h);
-        const minV = Math.min(...pts);
-        const maxV = Math.max(...pts);
-        const rng = Math.max(0.5, maxV - minV);
+      for (let i = 0; i < maxPoints; i++) {
+        const wave = Math.sin(i * 0.45) * 1.5;
+        points.push(Number((100 + wave).toFixed(2)));
+      }
+      currentValue = points[points.length - 1];
+
+      function stepChart() {
+        const invested = Number(currentUserData?.investedBalance || 0);
+        const plan = getInvestmentPlan(invested);
+        const baseRef = invested > 0 ? invested : 100;
+        const pct = chartSettings.dailyTargetPercent !== null && chartSettings.dailyTargetPercent !== undefined
+          ? Number(chartSettings.dailyTargetPercent)
+          : plan.targetPercent;
+        const offset = Number(chartSettings.offset || 0);
+
+        const trendBias = (pct / 100) * (baseRef * 0.008);
+        const swingAmplitude = Math.max(0.6, baseRef * 0.006 + Math.abs(pct) * 0.08);
+        const randomStep = (Math.random() - 0.48) * swingAmplitude;
+        const targetLevel = baseRef + offset + (baseRef * (pct / 100) * 0.15);
+        const meanPull = (targetLevel - currentValue) * 0.04;
+
+        currentValue = Math.max(0.5, Number((currentValue + trendBias + randomStep + meanPull).toFixed(2)));
+        points.push(currentValue);
+        if (points.length > maxPoints) points.shift();
+
+        drawChart(pct);
+      }
+
+      function drawChart(activePct = 10) {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const width = Math.max(260, rect.width || 500);
+        const height = Math.max(180, rect.height || 220);
+
+        if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) {
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+        }
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+
+        const minVal = Math.min(...points);
+        const maxVal = Math.max(...points);
+        const padX = 12;
+        const padTop = 24;
+        const padBottom = 18;
+        const range = Math.max(0.25, maxVal - minVal);
+
+        const isUp = points[points.length - 1] >= points[0];
+        const lineColor = isUp ? "#ff2a4b" : "#ff8c42";
+        const topFill = isUp ? "rgba(255, 42, 75, 0.28)" : "rgba(255, 140, 66, 0.22)";
 
         ctx.beginPath();
-        pts.forEach((v, idx) => {
-          const x = 10 + (idx / (pts.length - 1)) * (w - 20);
-          const y = h - 16 - ((v - minV) / rng) * (h - 32);
+        points.forEach((val, idx) => {
+          const x = padX + (idx / (maxPoints - 1)) * (width - padX * 2);
+          const y = height - padBottom - ((val - minVal) / range) * (height - padTop - padBottom);
           if (idx === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         });
-        ctx.strokeStyle = pts[pts.length - 1] >= pts[0] ? "#00d084" : "#f59e0b";
+        ctx.lineTo(width - padX, height - padBottom);
+        ctx.lineTo(padX, height - padBottom);
+        ctx.closePath();
+
+        const grad = ctx.createLinearGradient(0, padTop, 0, height - padBottom);
+        grad.addColorStop(0, topFill);
+        grad.addColorStop(1, "rgba(10, 6, 8, 0)");
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.beginPath();
+        points.forEach((val, idx) => {
+          const x = padX + (idx / (maxPoints - 1)) * (width - padX * 2);
+          const y = height - padBottom - ((val - minVal) / range) * (height - padTop - padBottom);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = lineColor;
         ctx.lineWidth = 2.5;
         ctx.stroke();
 
-        ctx.fillStyle = "#e5e7eb";
+        const lastX = width - padX;
+        const lastY = height - padBottom - ((points[points.length - 1] - minVal) / range) * (height - padTop - padBottom);
+        ctx.beginPath();
+        ctx.arc(lastX, lastY, 4, 0, Math.PI * 2);
+        ctx.fillStyle = lineColor;
+        ctx.fill();
+
+        const sign = activePct >= 0 ? "+" : "";
+        document.getElementById("marketTrendBadge").textContent = `Mercado: ${sign}${Number(activePct).toFixed(2)}%`;
+
+        ctx.fillStyle = "#ffe5ea";
         ctx.font = "12px sans-serif";
-        ctx.fillText(`% Config: ${previewPct >= 0 ? "+" : ""}${previewPct}% | Offset: ${previewOffset}`, 10, 14);
-      }, 900);
+        ctx.fillText(`Bolsa en vivo: $${points[points.length - 1].toFixed(2)}`, padX, 15);
+      }
+
+      drawChart(10);
+      setInterval(stepChart, 2000);
+      window.addEventListener("resize", () => drawChart(getInvestmentPlan(Number(currentUserData?.investedBalance || 0)).targetPercent));
     })();
 
-    function clearSubs() {
-      unsubs.forEach(fn => typeof fn === "function" && fn());
-      unsubs = [];
+    async function submitDeposit() {
+      const amount = parseFloat(document.getElementById("depositAmount").value);
+      const txHash = document.getElementById("depositTxHash").value.trim();
+      if (!amount || amount < MIN_DEPOSIT_USDT) {
+        return showToast(`El depósito mínimo es de ${MIN_DEPOSIT_USDT} USDT`);
+      }
+
+      await db.collection("deposits").add({
+        uid: auth.currentUser.uid,
+        email: auth.currentUser.email,
+        amount,
+        txHash: txHash || "Sin hash",
+        status: "pending",
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      document.getElementById("depositAmount").value = "";
+      document.getElementById("depositTxHash").value = "";
+      showToast("Depósito notificado. En espera de verificación.");
     }
 
+    async function submitWithdraw() {
+      const amount = parseFloat(document.getElementById("withdrawAmount").value);
+      const wallet = document.getElementById("withdrawWallet").value.trim();
+      const daily = Number(currentUserData?.dailyBalance || 0);
+      const refB = Number(currentUserData?.referralBonus || 0);
+      const available = daily + refB;
+      const rem24h = getWithdrawCooldownRemainingMs(currentUserData);
+
+      if (rem24h > 0) {
+        return showToast(`Solo 1 retiro cada 24h. Espera ${formatDuration(rem24h)}`);
+      }
+      if (!amount || amount < MIN_WITHDRAW_USDT) {
+        return showToast(`El retiro mínimo es de ${MIN_WITHDRAW_USDT} USDT`);
+      }
+      if (!wallet) {
+        return showToast("Debes ingresar tu wallet USDT para retirar");
+      }
+      if (amount > available) {
+        return showToast("Saldo de ganancias insuficiente para ese retiro");
+      }
+
+      let fromDaily = Math.min(daily, amount);
+      let fromRef = Math.max(0, Number((amount - fromDaily).toFixed(4)));
+
+      await db.collection("withdrawals").add({
+        uid: auth.currentUser.uid,
+        email: auth.currentUser.email,
+        amount,
+        wallet,
+        status: "pending",
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      await db.collection("users").doc(auth.currentUser.uid).update({
+        dailyBalance: Number((daily - fromDaily).toFixed(4)),
+        referralBonus: Number((refB - fromRef).toFixed(4)),
+        lastWithdrawalAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      document.getElementById("withdrawAmount").value = "";
+      document.getElementById("withdrawWallet").value = "";
+      showToast("Solicitud de retiro enviada correctamente");
+    }
+
+    function setMovementFilter(filter, btn) {
+      movementFilter = filter;
+      document.querySelectorAll(".filter-pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderMovements();
+    }
+
+    function formatStatusBadge(status) {
+      const st = (status || "pending").toLowerCase();
+      if (st === "approved" || st === "aprobado") {
+        return `<span class="status-pill st-approved">Aprobado</span>`;
+      }
+      if (st === "rejected" || st === "rechazado") {
+        return `<span class="status-pill st-rejected">Rechazado</span>`;
+      }
+      return `<span class="status-pill st-pending">Pendiente</span>`;
+    }
+
+    function formatDateShort(ts) {
+      const ms = toMillis(ts);
+      if (!ms) return "Reciente";
+      return new Date(ms).toLocaleString("es-VE", {
+        day: "2-digit",
+        month: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function renderMovements() {
+      const container = document.getElementById("movementsList");
+      if (!container) return;
+
+      const combined = [
+        ...depositsCache.map(d => ({
+          id: d.id,
+          kind: "deposit",
+          title: "Depósito USDT (Entrada)",
+          sub: `${formatDateShort(d.createdAt)} · TX: ${d.txHash || "N/A"}`,
+          amount: Number(d.amount || 0),
+          status: d.status || "pending",
+          createdAt: d.createdAt
+        })),
+        ...withdrawalsCache.map(w => ({
+          id: w.id,
+          kind: "withdraw",
+          title: "Retiro USDT (Salida)",
+          sub: `${formatDateShort(w.createdAt)} · Wallet: ${w.wallet || "N/A"}`,
+          amount: Number(w.amount || 0),
+          status: w.status || "pending",
+          createdAt: w.createdAt
+        }))
+      ];
+
+      const filtered = combined
+        .filter(item => movementFilter === "all" || item.kind === movementFilter)
+        .sort((a, b) => (toMillis(b.createdAt) || 0) - (toMillis(a.createdAt) || 0));
+
+      if (!filtered.length) {
+        container.innerHTML = `<p class="muted">No hay movimientos registrados en esta vista.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const isIn = item.kind === "deposit";
+        const sign = isIn ? "+" : "-";
+        const amtClass = isIn ? "tx-amount-in" : "tx-amount-out";
+        return `
+          <div class="tx-item">
+            <div>
+              <div class="tx-title">${item.title}</div>
+              <div class="muted">${item.sub}</div>
+            </div>
+            <div>
+              <div class="${amtClass}">${sign}$${item.amount.toFixed(2)}</div>
+              <div>${formatStatusBadge(item.status)}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function cleanupListeners() {
+      [unsubUser, unsubSettings, unsubDeposits, unsubWithdrawals].forEach(fn => {
+        if (typeof fn === "function") fn();
+      });
+      unsubUser = unsubSettings = unsubDeposits = unsubWithdrawals = null;
+    }
+
+    setInterval(() => {
+      if (auth.currentUser && currentUserData) {
+        syncTenMinuteProfit(auth.currentUser, currentUserData);
+        updateLiveCountersAndButtons();
+      }
+    }, 1000);
+
     auth.onAuthStateChanged(async (user) => {
-      clearSubs();
+      cleanupListeners();
+
       if (!user) {
-        document.getElementById("loginBox").style.display = "block";
-        document.getElementById("adminPanel").style.display = "none";
+        currentUserData = null;
+        depositsCache = [];
+        withdrawalsCache = [];
+        updateWelcomeBanner(null, null);
+        updatePlanUI(0);
+        document.getElementById("authSection").style.display = "block";
+        document.getElementById("appSection").style.display = "none";
         document.getElementById("btnLogout").style.display = "none";
-        document.getElementById("adminBadge").textContent = "No conectado";
+        document.getElementById("userBadge").textContent = "Invitado";
         return;
       }
 
-      const meSnap = await db.collection("users").doc(user.uid).get();
-      const me = meSnap.data() || {};
-      if (me.role !== "admin") {
-        showToast("Tu cuenta no tiene permisos de administrador (role: 'admin')");
-        await auth.signOut();
-        return;
-      }
-
-      document.getElementById("loginBox").style.display = "none";
-      document.getElementById("adminPanel").style.display = "block";
+      updateWelcomeBanner(user, null);
+      document.getElementById("authSection").style.display = "none";
+      document.getElementById("appSection").style.display = "block";
       document.getElementById("btnLogout").style.display = "inline-block";
-      document.getElementById("adminBadge").textContent = user.email;
+      document.getElementById("userBadge").textContent = user.email;
 
-      unsubs.push(
-        db.collection("deposits").onSnapshot(s => {
-          depositsAll = s.docs.map(d => ({ id: d.id, ...d.data() }));
-          updateStats();
-          renderDeposits();
-        }),
-        db.collection("withdrawals").onSnapshot(s => {
-          withdrawalsAll = s.docs.map(d => ({ id: d.id, ...d.data() }));
-          updateStats();
-          renderWithdrawals();
-        }),
-        db.collection("users").onSnapshot(s => {
-          usersAll = s.docs.map(d => ({ id: d.id, ...d.data() }));
-          updateStats();
-          renderUsers();
-        }),
-        db.collection("settings").doc("global").onSnapshot(s => {
-          const g = s.data() || {};
-          const pct = g.dailyTargetPercent ?? 15;
-          const off = g.offset ?? 0;
-          previewPct = Number(pct);
-          previewOffset = Number(off);
-          if (document.activeElement?.id !== "cfgPercent") {
-            document.getElementById("cfgPercent").value = pct;
-          }
-          if (document.activeElement?.id !== "cfgOffset") {
-            document.getElementById("cfgOffset").value = off;
-          }
-          if (document.activeElement?.id !== "cfgWallet") {
-            document.getElementById("cfgWallet").value = g.depositWallet || "";
-          }
-        })
-      );
+      const userRef = db.collection("users").doc(user.uid);
+      const docSnap = await userRef.get();
+      if (!docSnap.exists) {
+        const fallbackName = (user.email || "Trader").split("@")[0];
+        await userRef.set({
+          name: user.displayName || (fallbackName.charAt(0).toUpperCase() + fallbackName.slice(1)),
+          email: user.email.toLowerCase(),
+          investedBalance: 0,
+          dailyBalance: 0,
+          referralBonus: 0,
+          referralCode: "FM-" + user.uid.slice(0, 6).toUpperCase(),
+          lastProfitTickAt: firebase.firestore.FieldValue.serverTimestamp(),
+          lastWithdrawalAt: null,
+          role: "user"
+        });
+      }
+
+      unsubUser = userRef.onSnapshot(async (snap) => {
+        currentUserData = snap.data() || {};
+        updateWelcomeBanner(user, currentUserData);
+
+        const fallbackCode = "FM-" + user.uid.slice(0, 6).toUpperCase();
+        const myCode = currentUserData.referralCode || fallbackCode;
+
+        if (!currentUserData.referralCode || !currentUserData.lastProfitTickAt) {
+          await userRef.set({
+            referralCode: myCode,
+            lastProfitTickAt: currentUserData.lastProfitTickAt || firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+        }
+
+        const inv = Number(currentUserData.investedBalance || 0);
+        const daily = Number(currentUserData.dailyBalance || 0);
+        const refB = Number(currentUserData.referralBonus || 0);
+
+        updatePlanUI(inv);
+        document.getElementById("displayInvested").textContent = "$" + inv.toFixed(2);
+        document.getElementById("displayDaily").textContent = "$" + daily.toFixed(2);
+        document.getElementById("displayRefBonus").textContent = "$" + refB.toFixed(2);
+        document.getElementById("availableWithdraw").textContent = "$" + (daily + refB).toFixed(2);
+        document.getElementById("displayMyRefCode").textContent = myCode;
+        document.getElementById("refCodeBox").textContent = myCode;
+
+        syncTenMinuteProfit(user, { ...currentUserData, referralCode: myCode });
+        updateLiveCountersAndButtons();
+      });
+
+      unsubSettings = db.collection("settings").doc("global").onSnapshot((snap) => {
+        const data = snap.data() || {};
+        document.getElementById("depositWalletDisplay").textContent = data.depositWallet || "Solicita wallet USDT al soporte";
+        chartSettings = {
+          dailyTargetPercent: data.dailyTargetPercent ?? null,
+          offset: data.offset ?? 0
+        };
+      });
+
+      unsubDeposits = db.collection("deposits")
+        .where("uid", "==", user.uid)
+        .onSnapshot((snap) => {
+          depositsCache = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+          renderMovements();
+        }, (err) => {
+          console.error("Deposits listener error:", err);
+        });
+
+      unsubWithdrawals = db.collection("withdrawals")
+        .where("uid", "==", user.uid)
+        .onSnapshot((snap) => {
+          withdrawalsCache = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+          renderMovements();
+          updateLiveCountersAndButtons();
+        }, (err) => {
+          console.error("Withdrawals listener error:", err);
+        });
     });
+
+    renderPlansCatalog(0);
   </script>
 </body>
 </html>
