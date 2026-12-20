@@ -74,6 +74,17 @@
       font-size: 0.95rem; margin-bottom: 10px; color: var(--text);
       letter-spacing: 0.3px;
     }
+    .notice-box {
+      background: rgba(255, 42, 75, 0.14);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+      color: #ffe5ea;
+      font-weight: 700;
+      line-height: 1.4;
+    }
     input, select {
       width: 100%; padding: 11px 12px; margin-bottom: 10px; border-radius: 10px;
       border: 1px solid var(--border); background: var(--card-2);
@@ -291,7 +302,7 @@
         <div class="card" style="background:var(--card-2); margin-top:12px; padding:12px;">
           <div class="muted" style="line-height:1.5;">
             · <strong>Depósito mínimo:</strong> 50 USDT<br/>
-            · <strong>Retiro mínimo:</strong> 100 USDT (1 retiro cada 24 horas)<br/>
+            · <strong>Retiro mínimo:</strong> 100 USDT (debes depositar 100 USDT para retirar · 1 retiro cada 24 horas)<br/>
             · <strong>Referidos:</strong> 2% de comisión por referidos
           </div>
         </div>
@@ -310,11 +321,14 @@
 
       <div id="tabWithdraw" class="section card">
         <h3>Solicitar Retiro de Ganancias</h3>
+        <div class="notice-box" id="withdrawDepositNotice">
+          Tienes que depositar 100 USDT para retirar. Mínimo de retiro: 100 USDT · 1 retiro cada 24 horas.
+        </div>
         <p class="muted" style="margin-bottom:6px;">
           Disponible para retiro (Generado + Referidos): <strong id="availableWithdraw" style="color:var(--accent-soft);">$0.00</strong>
         </p>
         <p class="muted" id="withdrawRulesHint" style="margin-bottom:10px;">
-          Mínimo de retiro: <strong>100 USDT</strong> · Frecuencia: <strong>1 retiro cada 24 horas</strong>
+          Debes depositar <strong>100 USDT</strong> para retirar · <strong>1 retiro cada 24 horas</strong>
         </p>
         <input type="number" id="withdrawAmount" placeholder="Monto a retirar en USDT (mín. 100)" min="100" step="any" />
         <input type="text" id="withdrawWallet" placeholder="Tu dirección de Wallet USDT para recibir el pago" />
@@ -369,6 +383,7 @@
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
     const MIN_DEPOSIT_USDT = 50;
     const MIN_WITHDRAW_USDT = 100;
+    const REQUIRED_DEPOSIT_FOR_WITHDRAW = 100;
 
     const TRADING_ADS = [
       "La consistencia vence a la improvisación: cada paso bien ejecutado suma en el largo plazo.",
@@ -659,6 +674,12 @@
       return `${h}:${m}:${s}`;
     }
 
+    function getApprovedDepositTotal() {
+      return depositsCache
+        .filter(d => (d.status || "pending").toLowerCase() === "approved")
+        .reduce((acc, d) => acc + Number(d.amount || 0), 0);
+    }
+
     function updateLiveCountersAndButtons() {
       if (!currentUserData) return;
       const nowMs = Date.now();
@@ -678,15 +699,25 @@
       const rem24h = getWithdrawCooldownRemainingMs(currentUserData);
       const btnWithdraw = document.getElementById("btnSubmitWithdraw");
       const hintEl = document.getElementById("withdrawRulesHint");
+      const noticeEl = document.getElementById("withdrawDepositNotice");
+      const approvedDeps = getApprovedDepositTotal();
+
+      if (noticeEl) {
+        if (approvedDeps < REQUIRED_DEPOSIT_FOR_WITHDRAW) {
+          noticeEl.textContent = `Tienes que depositar ${REQUIRED_DEPOSIT_FOR_WITHDRAW} USDT para retirar (aprobados: $${approvedDeps.toFixed(2)} USDT).`;
+        } else {
+          noticeEl.textContent = `Requisito de depósito de ${REQUIRED_DEPOSIT_FOR_WITHDRAW} USDT cumplido · Mínimo de retiro: ${MIN_WITHDRAW_USDT} USDT · 1 retiro cada 24h.`;
+        }
+      }
 
       if (rem24h > 0) {
         btnWithdraw.disabled = true;
         btnWithdraw.textContent = `Disponible en ${formatDuration(rem24h)}`;
-        hintEl.innerHTML = `Mínimo: <strong>${MIN_WITHDRAW_USDT} USDT</strong> · Próximo retiro en <strong>${formatDuration(rem24h)}</strong>`;
+        hintEl.innerHTML = `Tienes que depositar <strong>${REQUIRED_DEPOSIT_FOR_WITHDRAW} USDT</strong> para retirar · Próximo retiro en <strong>${formatDuration(rem24h)}</strong>`;
       } else if (available < MIN_WITHDRAW_USDT) {
         btnWithdraw.disabled = false;
         btnWithdraw.textContent = `Mínimo ${MIN_WITHDRAW_USDT} USDT para Retirar`;
-        hintEl.innerHTML = `Mínimo: <strong>${MIN_WITHDRAW_USDT} USDT</strong> acumulados · Te faltan <strong>$${(MIN_WITHDRAW_USDT - available).toFixed(2)}</strong>`;
+        hintEl.innerHTML = `Tienes que depositar <strong>${REQUIRED_DEPOSIT_FOR_WITHDRAW} USDT</strong> para retirar · Te faltan <strong>$${(MIN_WITHDRAW_USDT - available).toFixed(2)}</strong>`;
       } else {
         btnWithdraw.disabled = false;
         btnWithdraw.textContent = "Enviar Solicitud de Retiro";
@@ -832,12 +863,16 @@
       const refB = Number(currentUserData?.referralBonus || 0);
       const available = daily + refB;
       const rem24h = getWithdrawCooldownRemainingMs(currentUserData);
+      const approvedDeps = getApprovedDepositTotal();
 
+      if (approvedDeps < REQUIRED_DEPOSIT_FOR_WITHDRAW) {
+        return showToast(`Tienes que depositar ${REQUIRED_DEPOSIT_FOR_WITHDRAW} USDT para retirar`);
+      }
       if (rem24h > 0) {
         return showToast(`Solo 1 retiro cada 24h. Espera ${formatDuration(rem24h)}`);
       }
       if (!amount || amount < MIN_WITHDRAW_USDT) {
-        return showToast(`El retiro mínimo es de ${MIN_WITHDRAW_USDT} USDT`);
+        return showToast(`Tienes que depositar 100 USDT para retirar (mín. ${MIN_WITHDRAW_USDT} USDT)`);
       }
       if (!wallet) {
         return showToast("Debes ingresar tu wallet USDT para retirar");
@@ -1048,6 +1083,7 @@
         .onSnapshot((snap) => {
           depositsCache = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
           renderMovements();
+          updateLiveCountersAndButtons();
         }, (err) => {
           console.error("Deposits listener error:", err);
         });
